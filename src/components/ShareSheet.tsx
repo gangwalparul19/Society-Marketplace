@@ -1,5 +1,5 @@
 import { Link2, MessageCircle, MoreHorizontal } from 'lucide-react'
-import type { ArtKind } from '../data/types'
+import type { ListingImage } from '../data/types'
 import { type ShareContent, whatsappShareUrl } from '../lib/share'
 import { Photo } from './Photo'
 import { Sheet } from './Sheet'
@@ -9,12 +9,12 @@ export function ShareSheet({
   open,
   onClose,
   content,
-  art,
+  image,
 }: {
   open: boolean
   onClose: () => void
   content: ShareContent
-  art?: ArtKind
+  image?: ListingImage
 }) {
   const toast = useToast()
   // The address the person is on, so links work on any domain the app is served from.
@@ -45,7 +45,7 @@ export function ShareSheet({
   return (
     <Sheet open={open} onClose={onClose} title="Share">
       <div className="card mb-3 flex items-center gap-3 p-2.5">
-        {art && <Photo kind={art} sizes="64px" className="size-16 shrink-0 rounded-xl" />}
+        {image && <Photo image={image} sizes="64px" className="size-16 shrink-0 rounded-xl" />}
         <div className="min-w-0">
           <p className="line-clamp-2 text-sm font-bold">{content.text}</p>
           <p className="text-muted mt-0.5 text-xs break-all select-all">{url}</p>

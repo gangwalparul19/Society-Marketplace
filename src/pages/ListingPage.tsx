@@ -7,7 +7,9 @@ import {
   MapPin,
   MessageCircle,
   PackageX,
+  Pencil,
   Share2,
+  Store,
 } from 'lucide-react'
 import { useState, type CSSProperties } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
@@ -16,8 +18,9 @@ import { useAuth } from '../components/auth-context'
 import { Countdown } from '../components/Countdown'
 import { DietMark } from '../components/DietMark'
 import { EmptyState } from '../components/EmptyState'
+import { Gallery } from '../components/Gallery'
 import { ListingCard } from '../components/ListingCard'
-import { Photo } from '../components/Photo'
+import { OrderSheet } from '../components/OrderSheet'
 import { Reveal } from '../components/Reveal'
 import { SellerRow } from '../components/SellerRow'
 import { ShareSheet } from '../components/ShareSheet'
@@ -25,19 +28,32 @@ import { Sheet } from '../components/Sheet'
 import { useToast } from '../components/toast-context'
 import { categoryById } from '../data/categories'
 import { dietLabels, handoverLabels } from '../data/labels'
-import { sellerById, useListings } from '../data/repository'
-import type { Listing } from '../data/types'
+import { market, myShop, sellerById, useCatalogue } from '../data/repository'
+import type { Listing, Seller } from '../data/types'
 import { signInPath } from '../lib/auth/next'
 import { useNow } from '../lib/clock'
 import { useDocumentTitle } from '../lib/hooks'
 import { formatPrice, isOpen } from '../lib/listings'
+import { isOrderable } from '../lib/orders'
 import { listingShare } from '../lib/share'
 
 export function ListingPage() {
   const { id } = useParams()
-  const listings = useListings()
+  const { listings, failed, retry } = useCatalogue()
   const listing = listings?.find((item) => item.id === id)
   useDocumentTitle(listing?.title)
+
+  if (failed) {
+    return (
+      <div className="pt-4">
+        <EmptyState icon={PackageX} title="Couldn't load this" text="Check your connection and try again.">
+          <button type="button" className="btn btn-primary cursor-pointer" onClick={retry}>
+            Try again
+          </button>
+        </EmptyState>
+      </div>
+    )
+  }
 
   if (!listings) {
     return (
@@ -69,13 +85,96 @@ export function ListingPage() {
 const overlayButton =
   'btn absolute top-[calc(0.75rem+env(safe-area-inset-top))] size-11 cursor-pointer rounded-full bg-white p-0 text-stone-900 shadow-lg'
 
-const steps = [
+const orderSteps = [
+  { title: 'Order in the app', text: 'Choose how many, and pickup or delivery.' },
+  { title: 'The seller confirms', text: 'See the answer under My orders.' },
+  { title: 'Collect and pay', text: 'Pay the seller directly, by UPI or cash.' },
+]
+
+const messageSteps = [
   { title: 'Message on WhatsApp', text: 'The item name is filled in for you.' },
   { title: 'The seller confirms', text: 'Agree on the quantity and the time.' },
   { title: 'Collect and pay', text: 'Pay the seller directly, by UPI or cash.' },
 ]
 
 const delay = (ms: number) => ({ '--delay': `${ms}ms` }) as CSSProperties
+
+/** The message to the seller: copy it for a sample one, or open their number for a real one. */
+function MessageSheet({ open, onClose, listing, seller }: { open: boolean; onClose: () => void; listing: Listing; seller: Seller }) {
+  const toast = useToast()
+  const { status } = useAuth()
+  const [number, setNumber] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const signedIn = status === 'signedIn'
+  const price = listing.priceKind === 'ask' ? '' : ` (${[formatPrice(listing), listing.unit].filter(Boolean).join(' ')})`
+  const message = `Hi ${seller.shopName}, I'm interested in ${listing.title}${price}. Is it available?`
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(message)
+      toast('Message copied')
+      onClose()
+    } catch {
+      toast("Couldn't copy the message", 'error')
+    }
+  }
+
+  // Two taps: phones block a new window opened after waiting for the server.
+  const reveal = async () => {
+    setBusy(true)
+    try {
+      const found = await (await market()).revealNumber(seller.id)
+      if (found) setNumber(found)
+      else toast("This seller has no number yet", 'error')
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Couldn't get the number", 'error')
+    }
+    setBusy(false)
+  }
+
+  return (
+    <Sheet open={open} onClose={onClose} title={signedIn ? `Message ${seller.shopName}` : 'Sign in to contact the seller'}>
+      {!signedIn ? (
+        <>
+          <p className="text-muted mb-4 text-sm">
+            Sellers' numbers are shown only to signed-in people, which keeps them away from spam.
+          </p>
+          <Link to={signInPath(`/listing/${listing.id}`)} viewTransition className="btn btn-primary w-full">
+            {status === 'needsProfile' ? 'Finish signing up' : 'Sign in'}
+          </Link>
+        </>
+      ) : (
+        <>
+          <p className="bg-raised rounded-2xl rounded-tl-md p-3 text-sm leading-relaxed">{message}</p>
+          {seller.sample ? (
+            <>
+              <p className="text-muted my-3 text-xs">This is a sample listing, so there is no seller number to open.</p>
+              <button type="button" className="btn btn-primary w-full cursor-pointer" onClick={copy}>
+                <Copy className="size-4" aria-hidden="true" />
+                Copy message
+              </button>
+            </>
+          ) : number ? (
+            <a
+              href={`https://wa.me/${number.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={onClose}
+              className="btn btn-primary mt-3 w-full"
+            >
+              <MessageCircle className="size-4" aria-hidden="true" />
+              Open WhatsApp
+            </a>
+          ) : (
+            <button type="button" className="btn btn-primary mt-3 w-full cursor-pointer" disabled={busy} onClick={reveal}>
+              {busy ? 'Getting the number…' : 'Get WhatsApp number'}
+            </button>
+          )}
+        </>
+      )}
+    </Sheet>
+  )
+}
 
 function ListingDetail({ listing, more }: { listing: Listing; more: Listing[] }) {
   const seller = sellerById(listing.sellerId)
@@ -84,45 +183,26 @@ function ListingDetail({ listing, more }: { listing: Listing; more: Listing[] })
   const now = useNow([listing, ...more])
   const navigate = useNavigate()
   const { key, state } = useLocation()
-  const toast = useToast()
   const { status } = useAuth()
-  const [sheet, setSheet] = useState<'order' | 'share' | null>(null)
+  const shop = myShop.use(status === 'signedIn')
+  const [sheet, setSheet] = useState<'order' | 'message' | 'share' | null>(null)
   const closeSheet = () => setSheet(null)
   const open = isOpen(listing, now)
-  const signedIn = status === 'signedIn'
-  const price = listing.priceKind === 'ask' ? '' : ` (${[formatPrice(listing), listing.unit].filter(Boolean).join(' ')})`
-  const message = `Hi ${seller.shopName}, I'm interested in ${listing.title}${price}. Is it available?`
-
-  const copyMessage = async () => {
-    try {
-      await navigator.clipboard.writeText(message)
-      toast('Message copied')
-      closeSheet()
-    } catch {
-      toast("Couldn't copy the message", 'error')
-    }
-  }
+  const orderable = isOrderable(listing)
+  const own = shop.data?.id === listing.sellerId
 
   const trust = [
     { icon: BadgeCheck, label: 'Approved resident' },
     { icon: Handshake, label: 'Pay the seller directly' },
     { icon: MapPin, label: `In ${seller.tower}` },
   ]
+  const steps = orderable ? orderSteps : messageSteps
+  const chip = 'rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold'
 
   return (
     <article className="mx-auto max-w-2xl md:pt-6 lg:grid lg:max-w-none lg:grid-cols-2 lg:items-start lg:gap-10">
-      <div className="relative -mx-4 md:mx-0 lg:sticky lg:top-24">
-        <div className="overflow-hidden md:rounded-[1.75rem]">
-          <Photo
-            kind={listing.art}
-            eager
-            alt={listing.title}
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            className={`parallax aspect-square w-full [view-transition-name:listing-photo] sm:aspect-[4/3] lg:aspect-square ${
-              open ? '' : 'opacity-55 grayscale'
-            }`}
-          />
-        </div>
+      <div className="relative -mx-4 min-w-0 md:mx-0 lg:sticky lg:top-24">
+        <Gallery images={listing.images} alt={listing.title} dim={!open} />
         <button
           type="button"
           aria-label="Back"
@@ -141,32 +221,28 @@ function ListingDetail({ listing, more }: { listing: Listing; more: Listing[] })
 
       <div className="relative min-w-0 space-y-5">
         <div className="bg-page enter relative -mx-4 -mt-7 rounded-t-[1.75rem] px-4 pt-5 md:mx-0 md:mt-5 md:px-0 md:pt-0 lg:mt-0">
-          <SampleNotice />
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <p className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold ${category.tint}`}>
+          {seller.sample && <SampleNotice />}
+          <div className="mt-3 flex flex-wrap items-center gap-2 first:mt-0">
+            <p className={`inline-flex items-center gap-1 ${chip} ${category.tint}`}>
               <category.icon className="size-3.5" aria-hidden="true" />
               {category.label}
             </p>
             {listing.diet && (
-              <p className="bg-raised inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold">
+              <p className={`bg-raised inline-flex items-center gap-1.5 ${chip}`}>
                 <DietMark diet={listing.diet} decorative />
                 {dietLabels[listing.diet]}
               </p>
             )}
-            {listing.handover && (
-              <p className="bg-raised rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold">{handoverLabels[listing.handover]}</p>
-            )}
-            {listing.condition && (
-              <p className="bg-raised rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold">{listing.condition}</p>
-            )}
-            {listing.soldOut && <p className="bg-ink text-page rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold">Sold out</p>}
+            {listing.handover && <p className={`bg-raised ${chip}`}>{handoverLabels[listing.handover]}</p>}
+            {listing.condition && <p className={`bg-raised ${chip}`}>{listing.condition}</p>}
+            {listing.soldOut && <p className={`bg-ink text-page ${chip}`}>Sold out</p>}
           </div>
-          <h1 className="display mt-3 text-[2rem] sm:text-4xl">{listing.title}</h1>
+          <h1 className="display mt-3 text-[2rem] break-words sm:text-4xl">{listing.title}</h1>
           <p className="mt-2 flex items-baseline gap-2">
             <span className="text-3xl font-extrabold tracking-tight">{formatPrice(listing)}</span>
             {listing.unit && <span className="text-muted text-sm font-semibold">{listing.unit}</span>}
           </p>
-          <p className="text-muted mt-3 text-[15px] leading-relaxed">{listing.description}</p>
+          <p className="text-muted mt-3 text-[15px] leading-relaxed break-words">{listing.description}</p>
         </div>
 
         {open && (listing.closesAt || listing.quantityLeft !== undefined) && (
@@ -226,20 +302,43 @@ function ListingDetail({ listing, more }: { listing: Listing; more: Listing[] })
           </section>
         </Reveal>
 
-        <div className="bg-surface border-line fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 rounded-t-[1.5rem] border-t p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[var(--shadow-lg)] md:static md:rounded-none md:border-0 md:bg-transparent md:p-0 md:shadow-none">
+        <div className="bg-surface border-line fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 rounded-t-[1.5rem] border-t p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[var(--shadow-lg)] md:static md:rounded-none md:border-0 md:bg-transparent md:p-0 md:shadow-none">
           <p className="shrink-0 pl-1 leading-tight md:hidden">
             <span className="block text-lg font-extrabold">{formatPrice(listing)}</span>
             <span className="text-muted block text-[11px]">{listing.unit ?? category.label}</span>
           </p>
-          <button
-            type="button"
-            className="btn btn-primary min-h-14 flex-1 cursor-pointer text-base"
-            disabled={!open}
-            onClick={() => setSheet('order')}
-          >
-            <MessageCircle className="size-5" aria-hidden="true" />
-            {open ? 'Order on WhatsApp' : 'Not taking orders'}
-          </button>
+          {own ? (
+            <>
+              <Link to="/dashboard" viewTransition aria-label="Your shop" className="btn btn-outline size-14 shrink-0 p-0">
+                <Store className="size-5" aria-hidden="true" />
+              </Link>
+              <Link to={`/post/${listing.id}`} viewTransition className="btn btn-primary min-h-14 flex-1 text-base">
+                <Pencil className="size-5" aria-hidden="true" />
+                Edit listing
+              </Link>
+            </>
+          ) : orderable ? (
+            <>
+              {open && (
+                <button
+                  type="button"
+                  aria-label="Message on WhatsApp"
+                  className="btn btn-outline size-14 shrink-0 cursor-pointer p-0"
+                  onClick={() => setSheet('message')}
+                >
+                  <MessageCircle className="size-6" aria-hidden="true" />
+                </button>
+              )}
+              <button type="button" className="btn btn-primary min-h-14 flex-1 cursor-pointer text-base" disabled={!open} onClick={() => setSheet('order')}>
+                {open ? 'Order now' : 'Not taking orders'}
+              </button>
+            </>
+          ) : (
+            <button type="button" className="btn btn-primary min-h-14 flex-1 cursor-pointer text-base" disabled={!open} onClick={() => setSheet('message')}>
+              <MessageCircle className="size-5" aria-hidden="true" />
+              {open ? 'Message on WhatsApp' : 'Not taking orders'}
+            </button>
+          )}
         </div>
 
         {more.length > 0 && (
@@ -258,39 +357,13 @@ function ListingDetail({ listing, more }: { listing: Listing; more: Listing[] })
         )}
       </div>
 
-      <Sheet
-        open={sheet === 'order'}
-        onClose={closeSheet}
-        title={signedIn ? `Message ${seller.shopName}` : 'Sign in to contact the seller'}
-      >
-        {signedIn ? (
-          <>
-            <p className="bg-raised rounded-2xl rounded-tl-md p-3 text-sm leading-relaxed">{message}</p>
-            <p className="text-muted my-3 text-xs">
-              This is a sample listing, so there is no seller number to open yet. Real numbers come with seller sign-up.
-            </p>
-            <button type="button" className="btn btn-primary w-full cursor-pointer" onClick={copyMessage}>
-              <Copy className="size-4" aria-hidden="true" />
-              Copy message
-            </button>
-          </>
-        ) : (
-          <>
-            <p className="text-muted mb-4 text-sm">
-              Sellers' numbers are shown only to signed-in people, which keeps them away from spam.
-            </p>
-            <Link to={signInPath(`/listing/${listing.id}`)} viewTransition className="btn btn-primary w-full">
-              {status === 'needsProfile' ? 'Finish signing up' : 'Sign in'}
-            </Link>
-          </>
-        )}
-      </Sheet>
-
+      <OrderSheet open={sheet === 'order'} onClose={closeSheet} listing={listing} seller={seller} />
+      <MessageSheet open={sheet === 'message'} onClose={closeSheet} listing={listing} seller={seller} />
       <ShareSheet
         open={sheet === 'share'}
         onClose={closeSheet}
         content={listingShare(listing, seller)}
-        art={listing.art}
+        image={listing.images[0]}
       />
     </article>
   )

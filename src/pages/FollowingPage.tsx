@@ -5,7 +5,7 @@ import { ListingGrid, ListingGridSkeleton } from '../components/ListingCard'
 import { Photo } from '../components/Photo'
 import { Reveal } from '../components/Reveal'
 import { SellerRow } from '../components/SellerRow'
-import { sellers, useListings } from '../data/repository'
+import { useCatalogue } from '../data/repository'
 import type { Seller } from '../data/types'
 import { useFollows } from '../lib/follows'
 import { useNow } from '../lib/clock'
@@ -15,7 +15,7 @@ import { markPhoto } from '../lib/transition'
 export function FollowingPage() {
   useDocumentTitle('Following')
   const follows = useFollows()
-  const listings = useListings()
+  const { listings, sellers } = useCatalogue()
   const now = useNow(listings)
   const followed = sellers.filter((seller) => follows.includes(seller.id))
   const others = sellers.filter((seller) => !follows.includes(seller.id))
@@ -42,7 +42,7 @@ export function FollowingPage() {
                       aria-label={listing.title}
                       className="group block overflow-hidden rounded-xl transition-transform active:scale-95"
                     >
-                      <Photo kind={listing.art} sizes="120px" className="aspect-square w-full" />
+                      <Photo image={listing.images[0]} sizes="120px" className="aspect-square w-full" />
                     </Link>
                   </li>
                 ))}
@@ -60,7 +60,9 @@ export function FollowingPage() {
         <p className="text-muted mt-1 text-sm">Their posts in one place. Alerts for new posts come in a later step.</p>
       </header>
 
-      {followed.length === 0 ? (
+      {follows.length > 0 && !listings ? (
+        <ListingGridSkeleton />
+      ) : followed.length === 0 ? (
         <EmptyState
           icon={Heart}
           title="You don't follow anyone yet"

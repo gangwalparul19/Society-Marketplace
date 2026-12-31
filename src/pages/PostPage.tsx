@@ -1,10 +1,12 @@
 import { ArrowRight, BadgeIndianRupee, Camera, ShieldCheck } from 'lucide-react'
 import type { CSSProperties } from 'react'
-import { Link } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import { useAuth } from '../components/auth-context'
 import { Photo } from '../components/Photo'
 import { Reveal } from '../components/Reveal'
+import { DemoShopButton, PendingShop, ShopForm } from '../components/ShopForm'
 import { categories } from '../data/categories'
+import { myShop } from '../data/repository'
 import { signInPath } from '../lib/auth/next'
 import { useDocumentTitle } from '../lib/hooks'
 import { usePauseOffscreen } from '../lib/motion'
@@ -12,15 +14,60 @@ import { usePauseOffscreen } from '../lib/motion'
 const steps = [
   { icon: ShieldCheck, title: 'Sign in with Google', text: 'Takes a few seconds.' },
   { icon: BadgeIndianRupee, title: 'Confirm you live here', text: 'Send a code on WhatsApp. An admin approves you.' },
-  { icon: Camera, title: 'Post in under a minute', text: 'Photo, price and when you stop taking orders.' },
+  { icon: Camera, title: 'Post in under a minute', text: 'Up to five photos, a price and when you stop taking orders.' },
 ]
 
 const delay = (value: string) => ({ '--delay': value }) as CSSProperties
 
+/** Where selling starts: the pitch for visitors, then the application, then the dashboard. */
 export function PostPage() {
   useDocumentTitle('Sell')
+  const { status, preview } = useAuth()
+  const shop = myShop.use(status === 'signedIn')
+
+  if (status === 'signedIn') {
+    if (shop.data === undefined) {
+      return (
+        <div className="mx-auto max-w-lg space-y-3 pt-4">
+          {shop.failed ? (
+            <div role="alert" className="card space-y-3 p-4 text-center">
+              <p className="text-sm font-bold">Couldn't load your shop.</p>
+              <button type="button" className="btn btn-dark cursor-pointer" onClick={() => void myShop.reload()}>
+                Try again
+              </button>
+            </div>
+          ) : (
+            <div className="skeleton h-72 rounded-[1.75rem]" role="status" aria-label="Loading your shop" />
+          )}
+        </div>
+      )
+    }
+    const mine = shop.data
+    if (mine?.status === 'approved') return <Navigate to="/dashboard" replace />
+
+    return (
+      <div className="mx-auto max-w-lg space-y-4 pt-2 md:pt-6">
+        <h1 className="display enter text-[1.9rem] sm:text-4xl">Sell to your neighbours</h1>
+        {mine?.status === 'pending' && <PendingShop shop={mine} preview={preview} />}
+        {mine?.status === 'suspended' && (
+          <p className="card p-4 text-sm font-bold">Your shop has been suspended. Write to us from the Me page.</p>
+        )}
+        {mine?.status === 'rejected' && (
+          <p role="alert" className="card p-4 text-sm font-bold">
+            Your last application was not approved. Check the details and send it again.
+          </p>
+        )}
+        {(!mine || mine.status === 'rejected') && <ShopForm shop={mine} />}
+        {!mine && preview && <DemoShopButton />}
+      </div>
+    )
+  }
+
+  return <Pitch signUp={status === 'needsProfile'} />
+}
+
+function Pitch({ signUp }: { signUp: boolean }) {
   const art = usePauseOffscreen<HTMLDivElement>()
-  const { status } = useAuth()
 
   return (
     <div className="space-y-8 pt-2 md:pt-6">
@@ -29,18 +76,12 @@ export function PostPage() {
           <p className="eyebrow !text-amber-300">Open your shop</p>
           <h1 className="display mt-2 max-w-md text-[2.2rem] sm:text-5xl">Sell to your neighbours</h1>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/75">
-            For approved residents. Buyers message and pay you directly.
+            For approved residents. Take orders in the app, and buyers pay you directly.
           </p>
-          {status === 'signedIn' ? (
-            <p className="mt-5 max-w-sm rounded-2xl bg-white/15 px-4 py-3 text-sm font-bold">
-              You're signed in. Seller sign-up opens in the next step.
-            </p>
-          ) : (
-            <Link to={signInPath('/post')} viewTransition className="btn btn-primary mt-5 min-h-13 px-6 text-base">
-              Sign in to start selling
-              <ArrowRight className="size-5" aria-hidden="true" />
-            </Link>
-          )}
+          <Link to={signInPath('/post')} viewTransition className="btn btn-primary mt-5 min-h-13 px-6 text-base">
+            {signUp ? 'Finish signing up' : 'Sign in to start selling'}
+            <ArrowRight className="size-5" aria-hidden="true" />
+          </Link>
         </div>
         <div ref={art} aria-hidden="true" className="mt-6 grid grid-cols-3 gap-3 lg:mt-0 lg:w-[26rem] lg:shrink-0">
           {(['cake', 'kurta', 'mandala'] as const).map((kind, index) => (

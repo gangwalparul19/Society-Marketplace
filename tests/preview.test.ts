@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import config from '../app.config.json'
 import { sampleListings, sampleSellers } from '../src/data/sample'
-import { previewFor, servePreview, withPreview } from '../src/lib/preview'
+import { previewFor, servePreview, storedPreview, withPreview } from '../src/lib/preview'
 
 const origin = 'https://example.test'
 const file = (relative: string) => fileURLToPath(new URL(`../${relative}`, import.meta.url))
@@ -34,6 +34,41 @@ describe('link previews', () => {
     expect(html).not.toContain('<b>')
     expect(html).toContain('<meta property="og:title" content="&#34;&#60;b&#62; $&#38; &#38; co" />')
     expect(html.match(/og:title/g)).toHaveLength(1)
+  })
+
+  it('describe what a seller posted, once there is a database', async () => {
+    const id = '00000000-0000-4000-8000-00000000000a'
+    const env = { VITE_SUPABASE_URL: 'https://project.test', VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test' }
+    const rows = [
+      {
+        title: 'Paneer paratha',
+        description: 'Hot and soft.',
+        price_kind: 'fixed',
+        price: 90,
+        unit: 'per plate',
+        listing_images: [
+          { position: 1, path: 's/l/b.jpg' },
+          { position: 0, path: 's/l/a.jpg' },
+        ],
+        sellers: { shop_name: 'Asha Kitchen', tower: 'Tower C' },
+      },
+    ]
+    const fetched = vi.fn(async () => Response.json(rows))
+    vi.stubGlobal('fetch', fetched)
+
+    const preview = await storedPreview(`/listing/${id}`, origin, env)
+    expect(preview).toMatchObject({
+      title: 'Paneer paratha · ₹90 per plate',
+      description: 'Paneer paratha, ₹90 per plate, from Asha Kitchen (Tower C). Hot and soft.',
+      image: 'https://project.test/storage/v1/object/public/listing-photos/s/l/a.jpg',
+    })
+
+    // Nothing but a well-formed id reaches the query.
+    fetched.mockClear()
+    expect(await storedPreview('/listing/1&select=*', origin, env)).toBeNull()
+    expect(await storedPreview(`/listing/${id}`, origin, {})).toBeNull()
+    expect(fetched).not.toHaveBeenCalled()
+    vi.unstubAllGlobals()
   })
 
   it('are written into HTML responses only', async () => {

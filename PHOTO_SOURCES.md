@@ -4,7 +4,8 @@ The pictures in `public/photos/` stand in for sellers' own photos in the preview
 marked CC0 or public domain by its source, so no permission or credit is required. Check the
 source page again before reusing a picture elsewhere. Sellers' uploads replace them from Task 4.
 The files in `public/og/` are cropped JPEG copies of the same pictures, used for link previews
-(`npm run og`).
+(`npm run og`). Files ending in `-2` or `-3` are close-ups of the picture with the same name, made by
+`node scripts/make-crops.mjs` so that sample listings have several photos.
 
 | File | Licence | Source |
 | --- | --- | --- |

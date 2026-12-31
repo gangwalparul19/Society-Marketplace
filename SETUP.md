@@ -6,7 +6,10 @@ Allow about 30 minutes. All accounts below have a free tier.
 ## 1. Supabase project
 
 1. Create a project at https://supabase.com, region **South Asia (Mumbai)**. Keep the database password safe.
-2. Open **SQL Editor**, paste all of [supabase/migrations/0001_profiles.sql](supabase/migrations/0001_profiles.sql) and run it once.
+2. Open **SQL Editor** and run each of these once, in order: paste all of
+   [supabase/migrations/0001_profiles.sql](supabase/migrations/0001_profiles.sql), run it, then do the same with
+   [supabase/migrations/0002_market.sql](supabase/migrations/0002_market.sql). The second also creates the
+   `listing-photos` storage bucket.
 3. From the project's **Connect** dialog copy the **Project URL** and the **Publishable key** (`sb_publishable_…`).
 
 ## 2. Google OAuth client
@@ -35,6 +38,19 @@ Allow about 30 minutes. All accounts below have a free tier.
 - Sign in, accept the terms, and see your name on the Me page.
 - In Supabase **Table Editor → profiles** there is one row for you.
 - Sign out and in again: no consent form the second time.
+
+## 4. Make yourself the admin
+
+After signing in once, run this in the **SQL Editor** with your own Google address:
+
+```sql
+update public.profiles set role = 'admin'
+where id = (select id from auth.users where email = 'you@example.com');
+```
+
+Reload the app. **Approve sellers** appears on the Me page. Then try the whole journey with two Google accounts:
+apply to sell with one, approve it, post a dish with photos, order it from the other account, and accept the order
+on the seller's dashboard.
 
 ## Good to know
 

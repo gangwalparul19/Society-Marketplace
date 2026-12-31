@@ -2,9 +2,12 @@
  * Google sign-in and profiles through Supabase. The database rules that protect the data
  * are in supabase/migrations; nothing here is relied on for security.
  */
-import { createClient, type Session } from '@supabase/supabase-js'
-import type { Account, AuthBackend } from './backend'
+import type { Session } from '@supabase/supabase-js'
+import { supabaseClient } from '../supabaseClient'
+import type { Account, AuthBackend, Profile } from './backend'
 import { signInPath } from './next'
+
+const PROFILE = 'display_name, role'
 
 function toAccount(session: Session | null): Account | null {
   if (!session) return null
@@ -13,9 +16,13 @@ function toAccount(session: Session | null): Account | null {
   return { id, email: email ?? '', suggestedName: typeof name === 'string' ? name : '' }
 }
 
+const toProfile = (row: { display_name: unknown; role?: unknown }): Profile => ({
+  displayName: String(row.display_name),
+  admin: row.role === 'admin',
+})
+
 export function createSupabaseBackend(url: string, publishableKey: string): AuthBackend {
-  // PKCE: the address Google returns to carries a one-time code instead of the tokens.
-  const client = createClient(url, publishableKey, { auth: { flowType: 'pkce' } })
+  const client = supabaseClient(url, publishableKey)
   const profiles = () => client.from('profiles')
 
   return {
@@ -37,9 +44,9 @@ export function createSupabaseBackend(url: string, publishableKey: string): Auth
       if (error) throw error
     },
     async loadProfile(accountId) {
-      const { data, error } = await profiles().select('display_name').eq('id', accountId).maybeSingle()
+      const { data, error } = await profiles().select(PROFILE).eq('id', accountId).maybeSingle()
       if (error) throw error
-      return data && { displayName: String(data.display_name) }
+      return data && toProfile(data)
     },
     async createProfile(accountId, profile) {
       const { data, error } = await profiles()
@@ -49,19 +56,19 @@ export function createSupabaseBackend(url: string, publishableKey: string): Auth
           adult_confirmed: profile.adultConfirmed,
           terms_version: profile.termsVersion,
         })
-        .select('display_name')
+        .select(PROFILE)
         .single()
       if (error) throw error
-      return { displayName: String(data.display_name) }
+      return toProfile(data)
     },
     async renameProfile(accountId, displayName) {
       const { data, error } = await profiles()
         .update({ display_name: displayName.trim() })
         .eq('id', accountId)
-        .select('display_name')
+        .select(PROFILE)
         .single()
       if (error) throw error
-      return { displayName: String(data.display_name) }
+      return toProfile(data)
     },
   }
 }

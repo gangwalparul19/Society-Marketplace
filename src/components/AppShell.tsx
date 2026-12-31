@@ -2,16 +2,20 @@ import { Heart, House, MapPin, Plus, Search, Store, UserRound } from 'lucide-rea
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { appConfig } from '../config'
+import { myShop } from '../data/repository'
 import { signInPath } from '../lib/auth/next'
 import { applyTheme, getThemeChoice } from '../lib/theme'
 import { useAuth } from './auth-context'
 
-const tabs = [
-  { to: '/', label: 'Today', icon: House },
-  { to: '/search', label: 'Search', icon: Search },
-  { to: '/post', label: 'Post', icon: Plus },
-  { to: '/following', label: 'Following', icon: Heart },
-  { to: '/me', label: 'Me', icon: UserRound },
+/** The middle tab is for selling: posting at first, the dashboard once the shop is approved. */
+const tabsFor = (selling: boolean) => [
+  { to: '/', label: 'Today', icon: House, centre: false },
+  { to: '/search', label: 'Search', icon: Search, centre: false },
+  selling
+    ? { to: '/dashboard', label: 'My shop', icon: Store, centre: true }
+    : { to: '/post', label: 'Post', icon: Plus, centre: true },
+  { to: '/following', label: 'Following', icon: Heart, centre: false },
+  { to: '/me', label: 'Me', icon: UserRound, centre: false },
 ]
 
 /** The header's right corner: sign in, or your initial once you have. */
@@ -44,6 +48,9 @@ export function AppShell() {
   const { pathname, search } = useLocation()
   // Listing pages put the picture at the top and their own action bar at the bottom on phones.
   const isListing = pathname.startsWith('/listing/')
+  const { status } = useAuth()
+  const shop = myShop.use(status === 'signedIn')
+  const tabs = tabsFor(status === 'signedIn' && shop.data?.status === 'approved')
   const activeTab = tabs.findIndex((tab) => tab.to === pathname)
   const [scrolled, setScrolled] = useState(false)
 
@@ -135,12 +142,12 @@ export function AppShell() {
               className="slider pointer-events-none absolute top-2 left-1 flex w-[calc((100%-0.5rem)/5)] justify-center"
               style={{
                 transform: `translateX(${Math.max(activeTab, 0) * 100}%)`,
-                opacity: activeTab < 0 || tabs[activeTab].to === '/post' ? 0 : 1,
+                opacity: activeTab < 0 || tabs[activeTab].centre ? 0 : 1,
               }}
             >
               <span className="bg-brand-soft h-8 w-14 rounded-full" />
             </li>
-            {tabs.map(({ to, label, icon: Icon }) => (
+            {tabs.map(({ to, label, icon: Icon, centre }) => (
               <li key={to}>
                 <NavLink
                   to={to}
@@ -153,10 +160,13 @@ export function AppShell() {
                   }
                 >
                   {({ isActive }) =>
-                    to === '/post' ? (
+                    centre ? (
                       <>
                         <span className="logo ring-page -mt-8 grid size-14 place-items-center rounded-full ring-[5px]">
-                          <Icon className={`size-7 transition-transform duration-500 ${isActive ? 'rotate-90' : ''}`} aria-hidden="true" />
+                          <Icon
+                            className={`size-7 transition-transform duration-500 ${isActive && to === '/post' ? 'rotate-90' : ''}`}
+                            aria-hidden="true"
+                          />
                         </span>
                         {label}
                       </>

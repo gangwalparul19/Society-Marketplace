@@ -18,13 +18,18 @@ const screens = [
   { name: 'me', path: '/me' },
   { name: 'sign-in', path: '/sign-in' },
   { name: 'listing', path: '/listing/veg-thali' },
-  { name: 'sheet', path: '/listing/veg-thali', click: 'Order on WhatsApp' },
+  { name: 'sheet', path: '/listing/veg-thali', click: 'Order now' },
   { name: 'story', path: '/', click: 'See what Sunday Tiffin Kitchen has today' },
   { name: 'shop', path: '/shop/tiffin' },
   { name: 'share', path: '/listing/veg-thali', click: 'Share' },
   { name: 'consent', path: '/sign-in', account: 'new' },
   { name: 'me-signed-in', path: '/me', account: 'done' },
-  { name: 'order-message', path: '/listing/veg-thali', account: 'done', click: 'Order on WhatsApp' },
+  { name: 'order-sheet', path: '/listing/veg-thali', account: 'done', click: 'Order now' },
+  { name: 'seller-apply', path: '/post', account: 'done' },
+  { name: 'dashboard', path: '/dashboard', account: 'seller' },
+  { name: 'dashboard-listings', path: '/dashboard', account: 'seller', click: /^My listings/ },
+  { name: 'listing-form', path: '/post/mine-thali', account: 'seller' },
+  { name: 'my-orders', path: '/orders', account: 'buyer' },
   { name: 'privacy', path: '/privacy' },
 ]
 
@@ -34,8 +39,24 @@ async function setAccount(page, account) {
   await page.evaluate((account) => {
     localStorage.clear()
     if (account) localStorage.setItem('preview-signed-in', 'yes')
-    if (account === 'done') localStorage.setItem('preview-profile', JSON.stringify({ displayName: 'Preview Neighbour' }))
+    if (account && account !== 'new') {
+      localStorage.setItem('preview-profile', JSON.stringify({ displayName: 'Preview Neighbour' }))
+    }
   }, account)
+
+  // A seller gets the demo shop; a buyer places one order.
+  if (account === 'seller') {
+    await page.goto(`${base}/post`)
+    await page.getByRole('button', { name: 'Try a demo shop' }).click()
+    await page.waitForURL(/\/dashboard$/)
+  }
+  if (account === 'buyer') {
+    await page.goto(`${base}/listing/veg-thali`)
+    await page.getByRole('button', { name: 'Order now' }).click()
+    await page.getByLabel('Your WhatsApp number').fill('98765 43210')
+    await page.getByRole('button', { name: 'Place order' }).click()
+    await page.waitForURL(/\/orders$/)
+  }
 }
 
 // Lazy pictures load only near the viewport, so scroll through the page before a shot.
@@ -102,7 +123,7 @@ try {
       await page.goto(base + screen.path)
       await settle(page)
       if (screen.click) {
-        await page.getByRole('button', { name: screen.click, exact: true }).click()
+        await page.getByRole('button', { name: screen.click, exact: true }).first().click()
         await page.waitForTimeout(300)
       }
 
@@ -125,11 +146,12 @@ try {
     }
 
     if (width === 390) {
-      await setAccount(page)
-      for (const [name, path] of [
+      for (const [name, path, account] of [
         ['today', '/'],
         ['listing', '/listing/veg-thali'],
+        ['dashboard', '/dashboard', 'seller'],
       ]) {
+        await setAccount(page, account)
         await page.goto(base + path)
         await settle(page)
         await page.screenshot({ path: `${outDir}${name}-full-${scheme}.png`, fullPage: true })

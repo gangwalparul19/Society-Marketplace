@@ -26,6 +26,13 @@ function write(key: string, value: string | null) {
   }
 }
 
+/** The signed-up preview person, for the on-device marketplace. */
+export function previewPerson(): Profile | null {
+  const raw = read(SIGNED_IN) ? read(PROFILE) : null
+  // The preview has no one else to approve sellers, so its one person is the admin too.
+  return raw ? { ...(JSON.parse(raw) as Profile), admin: true } : null
+}
+
 export function createPreviewBackend(): AuthBackend {
   const listeners = new Set<(value: Account | null) => void>()
   let current = read(SIGNED_IN) ? account : null
@@ -39,7 +46,7 @@ export function createPreviewBackend(): AuthBackend {
   const save = (displayName: string): Profile => {
     const profile = { displayName: displayName.trim() }
     write(PROFILE, JSON.stringify(profile))
-    return profile
+    return { ...profile, admin: true }
   }
 
   return {
@@ -60,7 +67,7 @@ export function createPreviewBackend(): AuthBackend {
     // The profile outlives signing out, as it would on a server.
     async loadProfile() {
       const raw = read(PROFILE)
-      return raw ? (JSON.parse(raw) as Profile) : null
+      return raw ? { ...(JSON.parse(raw) as Profile), admin: true } : null
     },
     async createProfile(_accountId, profile) {
       if (!profile.adultConfirmed || !profile.termsVersion) throw new Error('Consent is required')

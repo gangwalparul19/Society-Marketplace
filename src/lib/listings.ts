@@ -5,9 +5,23 @@ const HOUR = 3_600_000
 const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
 const weekdayTime = new Intl.DateTimeFormat('en-IN', { weekday: 'short', hour: 'numeric', minute: '2-digit' })
 
+export const formatRupees = (amount: number) => rupees.format(amount)
+
 export function formatPrice({ priceKind, price }: Listing): string {
   if (priceKind === 'ask' || price === undefined) return 'Ask price'
   return priceKind === 'from' ? `From ${rupees.format(price)}` : rupees.format(price)
+}
+
+/**
+ * Whether a listing is sold out once its seller has edited it: restocking reopens it, while
+ * one the seller marked sold out by hand stays that way.
+ */
+export function soldOutAfterEdit(
+  previous: Pick<Listing, 'soldOut' | 'quantityLeft'> | undefined,
+  quantityLeft: number | undefined,
+): boolean {
+  if (quantityLeft === 0) return true
+  return previous?.quantityLeft === 0 ? false : (previous?.soldOut ?? false)
 }
 
 export function isOpen(listing: Listing, now: Date): boolean {

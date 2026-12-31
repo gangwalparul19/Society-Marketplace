@@ -3,10 +3,12 @@
 A marketplace for the residents of one housing society, built as a PWA and (later) an Android app.
 Designed and developed by [Weblithic](https://weblithic.com/). The roadmap is in [PLAN.md](PLAN.md).
 
-**Current state:** made-up sample listings, shop pages, sharing with link previews, and Google
-sign-in with consent. Sign-in runs as a device-only **preview** until the accounts in
-[SETUP.md](SETUP.md) exist. There is no posting or seller approval yet.
-The listing pictures are CC0 or public-domain stand-ins, listed in [PHOTO_SOURCES.md](PHOTO_SOURCES.md).
+**Current state:** browsing and sharing, Google sign-in, seller sign-up with admin approval, listings with up to five
+photos, in-app orders, and a seller dashboard with orders and sales. Until the accounts in [SETUP.md](SETUP.md) exist
+it runs as a **preview**: everything works, but is kept on the one device, next to made-up sample listings.
+The sample pictures are CC0 or public-domain stand-ins, listed in [PHOTO_SOURCES.md](PHOTO_SOURCES.md).
+
+To see the dashboard in the preview: sign in, open **Post**, and choose **Try a demo shop**.
 
 ## Run it
 

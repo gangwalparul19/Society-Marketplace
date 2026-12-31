@@ -96,7 +96,7 @@ describe('Listing', () => {
     expect(screen.getAllByText('₹120')).toHaveLength(2)
     expect(screen.getByText('Sunday Tiffin Kitchen')).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Order on WhatsApp' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Message on WhatsApp' }))
 
     const sheet = screen.getByRole('dialog', { name: 'Sign in to contact the seller' })
     expect(within(sheet).getByRole('link', { name: 'Sign in' })).toHaveAttribute(
@@ -167,7 +167,7 @@ describe('Following', () => {
     renderAt('/following')
     expect(screen.getByRole('heading', { name: "You don't follow anyone yet" })).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Follow Little Oven Bakes' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Follow Little Oven Bakes' }))
 
     expect(screen.getByText('Following Little Oven Bakes')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Follow Little Oven Bakes' })).toHaveAttribute('aria-pressed', 'true')
@@ -179,7 +179,7 @@ describe('Following', () => {
 describe('Shop', () => {
   it('shows one seller’s listings and can be shared', async () => {
     renderAt('/shop/oven')
-    expect(screen.getByRole('heading', { level: 1, name: 'Little Oven Bakes' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Little Oven Bakes' })).toBeInTheDocument()
     expect(await heading('Eggless chocolate truffle cake')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Veg thali lunch' })).not.toBeInTheDocument()
 
@@ -194,9 +194,9 @@ describe('Shop', () => {
     expect(screen.getByRole('link', { name: /Sunday Tiffin Kitchen/ })).toHaveAttribute('href', '/shop/tiffin')
   })
 
-  it('explains when a shop does not exist', () => {
+  it('explains when a shop does not exist', async () => {
     renderAt('/shop/nope')
-    expect(screen.getByRole('heading', { name: "This shop isn't here" })).toBeInTheDocument()
+    expect(await heading("This shop isn't here")).toBeInTheDocument()
   })
 })
 

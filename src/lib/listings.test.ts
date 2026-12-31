@@ -13,7 +13,7 @@ const listing = (overrides: Partial<Listing>): Listing => ({
   description: 'Lunch',
   priceKind: 'fixed',
   price: 120,
-  art: 'thali',
+  images: [],
   ...overrides,
 })
 

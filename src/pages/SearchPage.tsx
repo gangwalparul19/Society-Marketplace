@@ -5,7 +5,7 @@ import { DietMark } from '../components/DietMark'
 import { EmptyState } from '../components/EmptyState'
 import { ListingGrid, ListingGridSkeleton } from '../components/ListingCard'
 import { categories } from '../data/categories'
-import { sellers, useListings } from '../data/repository'
+import { useCatalogue } from '../data/repository'
 import type { ListingType } from '../data/types'
 import { useNow } from '../lib/clock'
 import { useDocumentTitle } from '../lib/hooks'
@@ -29,7 +29,7 @@ function useRotatingHint() {
 export function SearchPage() {
   useDocumentTitle('Search')
   const [params, setParams] = useSearchParams()
-  const listings = useListings()
+  const { listings, sellers, failed, retry } = useCatalogue()
   const now = useNow(listings)
   const hint = useRotatingHint()
   const query = params.get('q') ?? ''
@@ -128,7 +128,13 @@ export function SearchPage() {
         )}
       </div>
 
-      {!results ? (
+      {failed ? (
+        <EmptyState icon={SearchX} title="Couldn't load listings" text="Check your connection and try again.">
+          <button type="button" className="btn btn-primary cursor-pointer" onClick={retry}>
+            Try again
+          </button>
+        </EmptyState>
+      ) : !results ? (
         <ListingGridSkeleton />
       ) : results.length === 0 ? (
         <EmptyState icon={SearchX} title="Nothing found" text="Try a shorter word, or look in all categories.">

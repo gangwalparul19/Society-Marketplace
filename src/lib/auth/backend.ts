@@ -9,6 +9,8 @@ export interface Account {
 
 export interface Profile {
   displayName: string
+  /** May approve sellers. The database enforces this; here it only decides what to show. */
+  admin?: boolean
 }
 
 export interface NewProfile {

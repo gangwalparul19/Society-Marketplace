@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach } from 'vitest'
+import { resetMarket } from '../data/repository'
 
 // Tests that run in Node (for example tests/brand.test.ts) have no window to prepare.
 if (typeof window !== 'undefined') {
@@ -23,6 +24,7 @@ if (typeof window !== 'undefined') {
 
   afterEach(() => {
     cleanup()
+    resetMarket()
     localStorage.clear()
     document.documentElement.className = ''
   })

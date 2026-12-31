@@ -1,4 +1,4 @@
-import { ArrowUpRight, Flame } from 'lucide-react'
+import { ArrowUpRight, Flame, Images } from 'lucide-react'
 import { Link } from 'react-router'
 import { sellerById } from '../data/repository'
 import type { Listing } from '../data/types'
@@ -23,7 +23,14 @@ export function ListingCard({ listing, now, showSeller = true }: { listing: List
       className="card card-link group flex h-full flex-col overflow-hidden"
     >
       <div className="relative">
-        <Photo kind={listing.art} className={`aspect-square w-full ${open ? '' : 'opacity-55 grayscale'}`} />
+        <Photo image={listing.images[0]} className={`aspect-square w-full ${open ? '' : 'opacity-55 grayscale'}`} />
+        {listing.images.length > 1 && (
+          <span className="absolute right-2 bottom-2 flex items-center gap-1 rounded-lg bg-black/70 px-1.5 py-1 text-[10.5px] leading-none font-bold text-white">
+            <Images className="size-3" aria-hidden="true" />
+            {listing.images.length}
+            <span className="sr-only">photos</span>
+          </span>
+        )}
         {tag && (
           <span className="absolute top-2 left-2 rounded-lg bg-white/95 px-2 py-1 text-[10.5px] leading-none font-extrabold text-stone-900 shadow-sm">
             {tag}

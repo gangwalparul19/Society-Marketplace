@@ -33,6 +33,7 @@ const terms: Part[] = [
   {
     heading: 'Orders and payment',
     points: [
+      'An order in the app is a request. It stands once the seller accepts it, and the seller may decline it.',
       'Buyers and sellers deal with each other directly. The app takes no payment and is not a party to the sale.',
       'The seller is responsible for what they offer: its quality, safety, price and delivery.',
       'Food sellers must hold any FSSAI registration or licence the law requires, and every seller must follow the laws that apply to their goods or service.',
@@ -65,6 +66,10 @@ const privacy: Part[] = [
     points: [
       'When you sign in with Google: your email address and name, and the picture link Google shares.',
       'When you create your account: the display name you choose, that you confirmed you are 18 or older, and which version of the terms you accepted and when.',
+      'When you apply to sell: your shop name, tower, flat number, WhatsApp number and what you sell. The flat number is seen only by the admin. The number is shown to signed-in people who ask to contact you.',
+      'When you post: your listings and photos, which anyone can see. Photos are redrawn on your phone first, which removes where they were taken.',
+      'When you order: what you ordered, your WhatsApp number, any delivery place and note. Only you and that seller see them, along with your display name.',
+      'When you ask for a seller’s number: which shop and on which day, to limit misuse and to tell the seller how many people asked.',
       'Kept only on your device: the shops you follow, the stories you have seen and your light or dark choice.',
     ],
   },

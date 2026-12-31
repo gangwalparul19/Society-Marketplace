@@ -1,7 +1,7 @@
 import { ArrowRight, Plus, X } from 'lucide-react'
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { Link } from 'react-router'
-import { sellers } from '../data/repository'
+import { useCatalogue } from '../data/repository'
 import type { Listing, Seller } from '../data/types'
 import { formatPrice, isOpen } from '../lib/listings'
 import { usePauseOffscreen, useReducedMotion } from '../lib/motion'
@@ -19,6 +19,7 @@ interface Story {
 /** One circle per shop with something on sale. Tap to flip through today's items full screen. */
 export function StoryRail({ listings, now }: { listings: Listing[]; now: Date }) {
   const seen = useSeen()
+  const { sellers } = useCatalogue()
   const rail = usePauseOffscreen<HTMLUListElement>()
   // The queue is fixed while the viewer is open, so rings don't reshuffle under the viewer.
   const [viewing, setViewing] = useState<{ queue: Story[]; start: number } | null>(null)
@@ -53,7 +54,7 @@ export function StoryRail({ listings, now }: { listings: Listing[]; now: Date })
             >
               <span className={`ring ${isFresh(story) ? 'ring-new' : ''}`}>
                 <span className="bg-page block rounded-full p-[3px]">
-                  <Photo kind={story.items[0].art} sizes="70px" className="size-16 rounded-full" />
+                  <Photo image={story.items[0].images[0]} sizes="70px" className="size-16 rounded-full" />
                 </span>
               </span>
               <span className="line-clamp-2 text-[11px] leading-tight font-semibold">{story.seller.shopName}</span>
@@ -151,7 +152,7 @@ function StoryViewer({ stories, start, onClose }: { stories: Story[]; start: num
         >
           <div key={item.id} className="enter h-full max-h-[34rem] w-full">
             <Photo
-              kind={item.art}
+              image={item.images[0]}
               eager
               sizes="(min-width: 640px) 26rem, 100vw"
               alt={item.title}

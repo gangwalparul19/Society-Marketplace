@@ -34,6 +34,8 @@ Residents of Megapolis Splendour (Hinjewadi Phase 3, Pune) sell through WhatsApp
 - Support: support.weblithic@gmail.com and +91 93025 90767.
 - Grievance officer (India IT Rules): Hemant Gangwal, founder of Weblithic, reached at the support email. Set in `app.config.json`.
 - Food listings carry a veg, egg or non-veg mark, with a veg-only filter. Food, products and second-hand items say pickup, delivery or both.
+- Up to five photos per listing; the first is the cover.
+- Sellers get a dashboard with orders, sales and their listings. An order is a request inside the app for a fixed-price food, product or second-hand item. Services and "from" or "ask" prices are arranged on WhatsApp.
 - UI/UX must be clearly better than Hoodzy (https://hoodzy.in/): polished, compact, fast, responsive.
 
 ## Research findings
@@ -95,7 +97,19 @@ Database rules are tested with PGlite (Postgres running inside Node), so Docker 
 
 **Status:** 1 and 2 are built and tested, with sign-in checked against a simulated Supabase server and link previews under Cloudflare's local runtime. 3 is waiting for the accounts, so Task 2 stays unchecked. After it, check on a real phone that a link opened from WhatsApp can sign in, because Google refuses sign-in inside some in-app browsers.
 
-Not in this phase: seller approval (Task 3), posting (Task 4), number release and typo-tolerant search (Task 5), report, block and account deletion (Task 6). Follows stay on the device until Task 8.
+Not in this phase: report, block and account deletion (Task 6). Follows stay on the device until Task 8.
+
+## Seller side, built ahead of the accounts
+
+The user asked for the backend and screens before creating any account. `supabase/migrations/0002_market.sql` and the screens are built and tested on this PC (database rules in PGlite; a test checks the app's Supabase requests against the migrations). Nothing has run against a real Supabase project, so the tasks below stay unchecked.
+
+- **Task 3:** application, pending state, admin approval. Built.
+- **Task 4:** all four types, up to five photos shrunk on the phone, edit and delete. Built.
+- **Task 5:** number release with the daily limit and link previews of posted listings are built. Typo-tolerant search is not.
+- **Task 9:** sold out, restock and enquiry counts are built. Automatic expiry, pause shop, the shareable image card and view counts are not.
+- **Task 10:** ordering with cut-off and stock limits, accept or decline, seller totals and the "paid" mark. Built.
+
+Still to check with real accounts: photo upload to Supabase storage, ordering between two accounts, and sign-in from a link opened in WhatsApp. Sellers are not yet told about a new order; they see it when they open the dashboard (alerts are Task 8).
 
 ## Tasks
 

@@ -1,31 +1,37 @@
 /*
  * Link previews. WhatsApp and similar apps read the meta tags of the HTML they fetch and
  * run no scripts, so the server (functions/) writes the tags for the page being shared.
- * Task 4 swaps the sample data for the database.
  */
 import { appConfig } from '../config'
 import { sampleListings, sampleSellers } from '../data/sample'
-import type { ArtKind } from '../data/types'
+import type { Listing, Seller } from '../data/types'
 import { listingShare, shopShare } from './share'
 
 export interface Preview {
   title: string
   description: string
   url: string
-  /** Absolute address of a JPEG under 300 KB (made by scripts/make-og.mjs). */
+  /** Absolute address of a JPEG under 300 KB. */
   image: string
 }
 
+/** The Supabase project, as set for the Pages build. Absent in the preview. */
+export interface PreviewEnv {
+  VITE_SUPABASE_URL?: string
+  VITE_SUPABASE_PUBLISHABLE_KEY?: string
+}
+
+const appPreview = (origin: string): Preview => ({
+  title: appConfig.appName,
+  description: `${appConfig.tagline}. For residents of ${appConfig.societyName}, ${appConfig.societyArea}.`,
+  url: `${origin}/`,
+  image: `${origin}/og/thali.jpg`,
+})
+
+/** Previews of the made-up sample listings and shops. */
 export function previewFor(pathname: string, origin: string): Preview {
-  const preview = (title: string, description: string, path: string, art: ArtKind): Preview => ({
-    title,
-    description,
-    url: origin + path,
-    image: `${origin}/og/${art}.jpg`,
-  })
   const [, section, id] = pathname.split('/')
   const listings = sampleListings(new Date())
-
   // First, because chat apps cut long descriptions short.
   const sample = 'Sample, not a real offer.'
 
@@ -34,7 +40,12 @@ export function previewFor(pathname: string, origin: string): Preview {
     const seller = listing && sampleSellers.find((item) => item.id === listing.sellerId)
     if (listing && seller) {
       const share = listingShare(listing, seller)
-      return preview(share.title, `${sample} ${share.text}. ${listing.description}`, share.path, listing.art)
+      return {
+        title: share.title,
+        description: `${sample} ${share.text}. ${listing.description}`,
+        url: origin + share.path,
+        image: origin + listing.images[0].og,
+      }
     }
   }
 
@@ -42,17 +53,60 @@ export function previewFor(pathname: string, origin: string): Preview {
     const seller = sampleSellers.find((item) => item.id === id)
     if (seller) {
       const share = shopShare(seller)
-      const art = listings.find((item) => item.sellerId === seller.id)?.art ?? 'thali'
-      return preview(share.title, `${sample} ${share.text}`, share.path, art)
+      const image = listings.find((item) => item.sellerId === seller.id)?.images[0].og ?? '/og/thali.jpg'
+      return { title: share.title, description: `${sample} ${share.text}`, url: origin + share.path, image: origin + image }
     }
   }
 
-  return preview(
-    appConfig.appName,
-    `${appConfig.tagline}. For residents of ${appConfig.societyName}, ${appConfig.societyArea}.`,
-    '/',
-    'thali',
-  )
+  return appPreview(origin)
+}
+
+/* eslint-disable @typescript-eslint/no-explicit-any -- rows come from the network untyped */
+type Row = any
+
+const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** Previews of what sellers posted, read the way any visitor could. */
+export async function storedPreview(pathname: string, origin: string, env: PreviewEnv | undefined): Promise<Preview | null> {
+  const [, section, id] = pathname.split('/')
+  const url = env?.VITE_SUPABASE_URL
+  const key = env?.VITE_SUPABASE_PUBLISHABLE_KEY
+  // The id goes into the query, so only a well-formed one is let through.
+  if (!url || !key || !ID.test(id ?? '') || (section !== 'listing' && section !== 'shop')) return null
+
+  const query =
+    section === 'listing'
+      ? `listings?id=eq.${id}&select=title,description,price_kind,price,unit,listing_images(position,path),sellers(shop_name,tower)`
+      : `sellers?id=eq.${id}&select=shop_name,tower,about`
+  const response = await fetch(`${url}/rest/v1/${query}`, { headers: { apikey: key } })
+  const [row]: Row[] = response.ok ? await response.json() : []
+  if (!row) return null
+
+  const seller: Seller = {
+    id: id!,
+    shopName: (row.sellers ?? row).shop_name,
+    tower: (row.sellers ?? row).tower,
+    about: row.about ?? '',
+  }
+  if (section === 'shop') {
+    const share = shopShare(seller)
+    return { ...appPreview(origin), title: share.title, description: share.text, url: origin + share.path }
+  }
+  const listing = {
+    id: id!,
+    title: row.title,
+    priceKind: row.price_kind,
+    price: row.price ?? undefined,
+    unit: row.unit ?? undefined,
+  } as Listing
+  const share = listingShare(listing, seller)
+  const cover = [...(row.listing_images ?? [])].sort((a: Row, b: Row) => a.position - b.position)[0]
+  return {
+    title: share.title,
+    description: `${share.text}. ${row.description}`,
+    url: origin + share.path,
+    image: cover ? `${url}/storage/v1/object/public/listing-photos/${cover.path}` : appPreview(origin).image,
+  }
 }
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
@@ -65,8 +119,13 @@ export function withPreview(html: string, preview: Preview): string {
     ['property', 'og:description', preview.description],
     ['property', 'og:url', preview.url],
     ['property', 'og:image', preview.image],
-    ['property', 'og:image:width', '1200'],
-    ['property', 'og:image:height', '630'],
+    // The bundled pictures have a known size, which helps chat apps show them large at once.
+    ...(preview.image.includes('/og/')
+      ? [
+          ['property', 'og:image:width', '1200'],
+          ['property', 'og:image:height', '630'],
+        ]
+      : []),
     ['name', 'twitter:card', 'summary_large_image'],
   ]
     .map(([attribute, key, value]) => `<meta ${attribute}="${key}" content="${escapeHtml(value)}" />`)
@@ -81,12 +140,22 @@ export function withPreview(html: string, preview: Preview): string {
 }
 
 /** The Pages Function handler: passes the page through with its preview tags filled in. */
-export async function servePreview({ request, next }: { request: Request; next: () => Promise<Response> }) {
+export async function servePreview({
+  request,
+  next,
+  env,
+}: {
+  request: Request
+  next: () => Promise<Response>
+  env?: PreviewEnv
+}) {
   const response = await next()
   if (response.status !== 200 || !response.headers.get('content-type')?.includes('text/html')) return response
 
   const { pathname, origin } = new URL(request.url)
-  const html = withPreview(await response.text(), previewFor(pathname, origin))
+  // A preview is never worth failing the page for.
+  const stored = await storedPreview(pathname, origin, env).catch(() => null)
+  const html = withPreview(await response.text(), stored ?? previewFor(pathname, origin))
   // The body changed, so the stored file's length and version tag no longer describe it.
   const headers = new Headers(response.headers)
   headers.delete('content-length')

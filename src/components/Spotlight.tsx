@@ -55,7 +55,7 @@ export function Spotlight({ listings }: { listings: Listing[] }) {
                 className="group relative block overflow-hidden rounded-3xl text-white"
               >
                 <Photo
-                  kind={listing.art}
+                  image={listing.images[0]}
                   eager={index === 0}
                   sizes="(min-width: 1024px) 55vw, 100vw"
                   className={`aspect-[4/3] w-full sm:aspect-[16/9] lg:aspect-[4/3] ${index === active && !reduced ? 'kenburns' : ''}`}

@@ -4,12 +4,16 @@ import { AppShell } from './components/AppShell'
 import { AuthProvider } from './components/AuthProvider'
 import { ToastProvider } from './components/Toast'
 import type { AuthBackend } from './lib/auth/backend'
+import { AdminPage } from './pages/AdminPage'
+import { DashboardPage } from './pages/DashboardPage'
 import { ErrorPage } from './pages/ErrorPage'
 import { FollowingPage } from './pages/FollowingPage'
 import { PrivacyPage, TermsPage } from './pages/LegalPages'
+import { ListingFormPage } from './pages/ListingFormPage'
 import { ListingPage } from './pages/ListingPage'
 import { MePage } from './pages/MePage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { OrdersPage } from './pages/OrdersPage'
 import { PostPage } from './pages/PostPage'
 import { SearchPage } from './pages/SearchPage'
 import { ShopPage } from './pages/ShopPage'
@@ -29,6 +33,11 @@ export const routes: RouteObject[] = [
           { index: true, element: <TodayPage /> },
           { path: 'search', element: <SearchPage /> },
           { path: 'post', element: <PostPage /> },
+          { path: 'post/new', element: <ListingFormPage /> },
+          { path: 'post/:id', element: <ListingFormPage /> },
+          { path: 'dashboard', element: <DashboardPage /> },
+          { path: 'orders', element: <OrdersPage /> },
+          { path: 'admin', element: <AdminPage /> },
           { path: 'following', element: <FollowingPage /> },
           { path: 'me', element: <MePage /> },
           { path: 'sign-in', element: <SignInPage /> },

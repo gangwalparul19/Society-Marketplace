@@ -40,7 +40,7 @@ describe('signing in', () => {
   it('returns to the listing you came from and then offers the message', async () => {
     const router = renderAt('/listing/veg-thali')
     await screen.findByRole('heading', { name: 'Veg thali lunch' })
-    await click('Order on WhatsApp')
+    await click('Message on WhatsApp')
     await userEvent.click(
       within(screen.getByRole('dialog', { name: 'Sign in to contact the seller' })).getByRole('link', { name: 'Sign in' }),
     )
@@ -49,7 +49,7 @@ describe('signing in', () => {
 
     await screen.findByRole('heading', { name: 'Veg thali lunch' })
     expect(router.state.location.pathname).toBe('/listing/veg-thali')
-    await click('Order on WhatsApp')
+    await click('Message on WhatsApp')
     const sheet = screen.getByRole('dialog', { name: 'Message Sunday Tiffin Kitchen' })
     expect(sheet).toHaveTextContent("I'm interested in Veg thali lunch (₹120 per plate)")
 
@@ -87,7 +87,7 @@ describe('signing in', () => {
     renderAt('/listing/veg-thali')
     await screen.findByRole('heading', { name: 'Veg thali lunch' })
     await screen.findByRole('link', { name: 'Finish sign-up' })
-    await click('Order on WhatsApp')
+    await click('Message on WhatsApp')
     const sheet = screen.getByRole('dialog', { name: 'Sign in to contact the seller' })
     expect(within(sheet).getByRole('link', { name: 'Finish signing up' })).toBeInTheDocument()
   })

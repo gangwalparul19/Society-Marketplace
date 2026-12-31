@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { setMarketUser } from '../data/repository'
 import type { Account, AuthBackend, Profile } from '../lib/auth/backend'
 import { loadBackend } from '../lib/auth/loadBackend'
 import { type Auth, AuthContext, type AuthStatus } from './auth-context'
@@ -33,6 +34,7 @@ export function AuthProvider({
   useEffect(() => backend?.watch(setAccount), [backend])
 
   const accountId = account?.id
+  useEffect(() => setMarketUser(accountId ?? null), [accountId])
   useEffect(() => {
     if (!backend || !accountId) return
     let active = true

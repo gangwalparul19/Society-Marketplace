@@ -1,36 +1,122 @@
-import { useEffect, useState } from 'react'
-import { sampleListings, sampleSellers } from './sample'
+/*
+ * What the screens read. Each thing is fetched once, shared by every screen that shows it,
+ * and fetched again after a change.
+ */
+import { useEffect, useSyncExternalStore } from 'react'
+import { loadMarket, type Catalogue, type MarketBackend } from './market'
 import type { Listing, Seller } from './types'
 
-/** Short pause so the loading state can be seen in the preview. Goes away with the real database. */
-const PREVIEW_DELAY_MS = 300
+let backend: Promise<MarketBackend> | null = null
+export const market = () => (backend ??= loadMarket())
 
-let cache: Listing[] | null = null
+interface State<T> {
+  /** Undefined until the first load finishes. */
+  data: T | undefined
+  failed: boolean
+}
 
-async function fetchListings(): Promise<Listing[]> {
-  await new Promise((resolve) => setTimeout(resolve, PREVIEW_DELAY_MS))
-  return sampleListings(new Date())
+function resource<T>(fetch: (market: MarketBackend) => Promise<T>) {
+  let state: State<T> = { data: undefined, failed: false }
+  let generation = 0
+  let loading = false
+  const listeners = new Set<() => void>()
+
+  const set = (next: State<T>) => {
+    state = next
+    listeners.forEach((listener) => listener())
+  }
+  const subscribe = (listener: () => void) => {
+    listeners.add(listener)
+    return () => {
+      listeners.delete(listener)
+    }
+  }
+  const reload = async () => {
+    // A slower, older request must not overwrite a newer answer.
+    const mine = ++generation
+    loading = true
+    try {
+      const data = await fetch(await market())
+      if (mine === generation) set({ data, failed: false })
+    } catch (error) {
+      console.error(error)
+      if (mine === generation) set({ data: state.data, failed: true })
+    } finally {
+      if (mine === generation) loading = false
+    }
+  }
+
+  return {
+    reload,
+    peek: () => state.data,
+    reset() {
+      generation++
+      loading = false
+      set({ data: undefined, failed: false })
+    },
+    use(enabled = true) {
+      const current = useSyncExternalStore(subscribe, () => state)
+      useEffect(() => {
+        if (enabled && current.data === undefined && !current.failed && !loading) void reload()
+      }, [enabled, current])
+      return current
+    },
+  }
+}
+
+let userId = ''
+
+export const catalogue = resource<Catalogue>((market) => market.catalogue())
+export const myShop = resource((market) => market.myShop())
+export const myOrders = resource((market) => market.myOrders(userId))
+export const shopOrders = resource(async (market) => {
+  const shop = await market.myShop()
+  return shop ? market.shopOrders(shop.id) : []
+})
+export const enquiries = resource((market) => market.enquiries(7))
+export const applications = resource((market) => market.applications())
+
+const personal = [myShop, myOrders, shopOrders, enquiries, applications]
+
+/** Forgets one person's things when another signs in. */
+export function setMarketUser(id: string | null) {
+  const next = id ?? ''
+  if (next === userId) return
+  userId = next
+  personal.forEach((item) => item.reset())
+}
+
+/** Fetches again whatever is on hand, after something was changed. */
+export async function refresh() {
+  await Promise.all([catalogue, ...personal].filter((item) => item.peek() !== undefined).map((item) => item.reload()))
+}
+
+/** For tests: start over as a fresh visit would. */
+export function resetMarket() {
+  backend = null
+  userId = ''
+  ;[catalogue, ...personal].forEach((item) => item.reset())
 }
 
 /** Returns null while loading. */
 export function useListings(): Listing[] | null {
-  const [listings, setListings] = useState(cache)
-
-  useEffect(() => {
-    if (cache) return
-    let active = true
-    void fetchListings().then((result) => {
-      cache = result
-      if (active) setListings(result)
-    })
-    return () => {
-      active = false
-    }
-  }, [])
-
-  return listings
+  return catalogue.use().data?.listings ?? null
 }
 
-export const sellers: Seller[] = sampleSellers
+export function useCatalogue() {
+  const { data, failed } = catalogue.use()
+  return {
+    listings: data?.listings ?? null,
+    sellers: data?.sellers ?? [],
+    loaded: data !== undefined,
+    failed: failed && data === undefined,
+    retry: () => {
+      catalogue.reset()
+    },
+  }
+}
 
-export const sellerById = (id: string) => sellers.find((seller) => seller.id === id)!
+const unknownSeller: Seller = { id: '', shopName: 'Shop', tower: '', about: '' }
+
+/** For listings already on screen, whose seller arrived with them. */
+export const sellerById = (id: string) => catalogue.peek()?.sellers.find((seller) => seller.id === id) ?? unknownSeller

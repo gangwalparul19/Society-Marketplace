@@ -1,10 +1,11 @@
 /*
  * Invented sellers and listings for the preview build. None of them are real.
- * Task 4 replaces this with data from the database.
+ * A Supabase project shows only what sellers post.
  */
+import { samplePhotos } from './art'
 import type { Listing, Seller } from './types'
 
-export const sampleSellers: Seller[] = [
+const sellers: Omit<Seller, 'sample'>[] = [
   { id: 'tiffin', shopName: 'Sunday Tiffin Kitchen', tower: 'Tower B', about: 'Home-style lunch and weekend specials.' },
   { id: 'oven', shopName: 'Little Oven Bakes', tower: 'Tower D', about: 'Eggless cakes and festive sweets, made to order.' },
   { id: 'marigold', shopName: 'Marigold Crafts', tower: 'Tower A', about: 'Handmade clothes and home things.' },
@@ -13,6 +14,8 @@ export const sampleSellers: Seller[] = [
   { id: 'fixit', shopName: 'Fix-It Flat Repairs', tower: 'Tower F', about: 'Small repairs, usually the same day.' },
   { id: 'preloved', shopName: 'Moving Out Sale', tower: 'Tower A', about: 'Things in good shape looking for a new flat.' },
 ]
+
+export const sampleSellers: Seller[] = sellers.map((seller) => ({ ...seller, sample: true }))
 
 const hoursFrom = (now: Date, hours: number) => new Date(now.getTime() + hours * 3_600_000).toISOString()
 
@@ -29,7 +32,7 @@ export function sampleListings(now: Date): Listing[] {
       unit: 'per plate',
       diet: 'veg',
       handover: 'both',
-      art: 'thali',
+      images: samplePhotos('thali', 3),
       closesAt: hoursFrom(now, 2),
       quantityLeft: 6,
     },
@@ -44,7 +47,7 @@ export function sampleListings(now: Date): Listing[] {
       unit: 'per box',
       diet: 'nonveg',
       handover: 'both',
-      art: 'biryani',
+      images: samplePhotos('biryani', 3),
       closesAt: hoursFrom(now, 5),
       quantityLeft: 9,
     },
@@ -59,7 +62,7 @@ export function sampleListings(now: Date): Listing[] {
       unit: 'per box',
       diet: 'veg',
       handover: 'pickup',
-      art: 'modak',
+      images: samplePhotos('modak', 2),
       closesAt: hoursFrom(now, 20),
       quantityLeft: 4,
     },
@@ -73,7 +76,7 @@ export function sampleListings(now: Date): Listing[] {
       price: 550,
       diet: 'veg',
       handover: 'pickup',
-      art: 'cake',
+      images: samplePhotos('cake', 3),
     },
     {
       id: 'puran-poli',
@@ -86,7 +89,7 @@ export function sampleListings(now: Date): Listing[] {
       unit: 'per pack',
       diet: 'veg',
       handover: 'pickup',
-      art: 'flatbread',
+      images: samplePhotos('flatbread'),
       soldOut: true,
     },
     {
@@ -100,7 +103,7 @@ export function sampleListings(now: Date): Listing[] {
       unit: 'per jar',
       diet: 'veg',
       handover: 'both',
-      art: 'jar',
+      images: samplePhotos('jar'),
     },
     {
       id: 'cotton-kurta',
@@ -111,7 +114,7 @@ export function sampleListings(now: Date): Listing[] {
       priceKind: 'fixed',
       price: 750,
       handover: 'both',
-      art: 'kurta',
+      images: samplePhotos('kurta', 2),
     },
     {
       id: 'soy-candles',
@@ -123,7 +126,7 @@ export function sampleListings(now: Date): Listing[] {
       price: 399,
       unit: 'per set',
       handover: 'both',
-      art: 'candles',
+      images: samplePhotos('candles'),
     },
     {
       id: 'maths-tuition',
@@ -134,7 +137,7 @@ export function sampleListings(now: Date): Listing[] {
       priceKind: 'from',
       price: 1500,
       unit: 'per month',
-      art: 'tuition',
+      images: samplePhotos('tuition'),
     },
     {
       id: 'mehendi',
@@ -143,7 +146,7 @@ export function sampleListings(now: Date): Listing[] {
       title: 'Mehendi for functions',
       description: 'Bridal and party designs at your flat. Share the date and number of guests.',
       priceKind: 'ask',
-      art: 'mandala',
+      images: samplePhotos('mandala'),
     },
     {
       id: 'blouse-stitching',
@@ -153,7 +156,7 @@ export function sampleListings(now: Date): Listing[] {
       description: 'Falls, picot, resizing and new blouses. Usually ready in five days.',
       priceKind: 'from',
       price: 450,
-      art: 'stitching',
+      images: samplePhotos('stitching'),
     },
     {
       id: 'home-repairs',
@@ -162,7 +165,7 @@ export function sampleListings(now: Date): Listing[] {
       title: 'Tap, switch and fitting repairs',
       description: 'Leaking taps, loose switches, curtain rods and shelf fitting.',
       priceKind: 'ask',
-      art: 'repair',
+      images: samplePhotos('repair'),
     },
     {
       id: 'kids-bicycle',
@@ -173,7 +176,8 @@ export function sampleListings(now: Date): Listing[] {
       priceKind: 'fixed',
       price: 2200,
       handover: 'pickup',
-      art: 'bicycle',
+      images: samplePhotos('bicycle', 2),
+      quantityLeft: 1,
       condition: 'Used for 1 year',
     },
     {
@@ -185,7 +189,8 @@ export function sampleListings(now: Date): Listing[] {
       priceKind: 'fixed',
       price: 1800,
       handover: 'pickup',
-      art: 'desk',
+      images: samplePhotos('desk'),
+      quantityLeft: 1,
       condition: 'Used for 2 years',
     },
     {
@@ -198,7 +203,8 @@ export function sampleListings(now: Date): Listing[] {
       price: 600,
       unit: 'for the set',
       handover: 'pickup',
-      art: 'books',
+      images: samplePhotos('books'),
+      quantityLeft: 1,
       condition: 'Good',
     },
   ]

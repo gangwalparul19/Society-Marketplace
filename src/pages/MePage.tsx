@@ -8,6 +8,8 @@ import {
   Moon,
   Scale,
   ShieldCheck,
+  ShoppingBag,
+  UserCheck,
   Store,
   Sun,
   type LucideIcon,
@@ -16,7 +18,9 @@ import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { AffiliationNote, Credit } from '../components/About'
 import { AccountCard } from '../components/AccountCard'
+import { useAuth } from '../components/auth-context'
 import { appConfig } from '../config'
+import { myShop } from '../data/repository'
 import { useFollows } from '../lib/follows'
 import { useDocumentTitle } from '../lib/hooks'
 import { getThemeChoice, saveThemeChoice, type ThemeChoice } from '../lib/theme'
@@ -50,6 +54,10 @@ export function MePage() {
   const [theme, setTheme] = useState(getThemeChoice)
   const follows = useFollows()
   const whatsappNumber = appConfig.support.whatsapp.replace(/\D/g, '')
+  const { status, profile } = useAuth()
+  const signedIn = status === 'signedIn'
+  const shop = myShop.use(signedIn)
+  const selling = signedIn && shop.data?.status === 'approved'
 
   return (
     <div className="mx-auto max-w-md space-y-4 pt-2 md:pt-6">
@@ -65,9 +73,23 @@ export function MePage() {
             detail={follows.length === 1 ? '1 shop' : `${follows.length} shops`}
           />
         </Link>
-        <Link to="/post" viewTransition className={row}>
-          <RowContent icon={Store} title="Open your shop" detail="Sell to the whole society" />
+        {signedIn && (
+          <Link to="/orders" viewTransition className={row}>
+            <RowContent icon={ShoppingBag} title="My orders" detail="What you have ordered from neighbours" />
+          </Link>
+        )}
+        <Link to={selling ? '/dashboard' : '/post'} viewTransition className={row}>
+          <RowContent
+            icon={Store}
+            title={selling ? 'Seller dashboard' : 'Open your shop'}
+            detail={selling ? 'Orders, sales and your listings' : 'Sell to the whole society'}
+          />
         </Link>
+        {signedIn && profile?.admin && (
+          <Link to="/admin" viewTransition className={row}>
+            <RowContent icon={UserCheck} title="Approve sellers" detail="For the admin" />
+          </Link>
+        )}
       </div>
 
       <fieldset className="card enter p-3.5" style={delay(180)}>

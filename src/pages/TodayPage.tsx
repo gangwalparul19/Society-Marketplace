@@ -9,7 +9,7 @@ import { Spotlight } from '../components/Spotlight'
 import { StoryRail } from '../components/Stories'
 import { appConfig } from '../config'
 import { categories } from '../data/categories'
-import { useListings } from '../data/repository'
+import { useCatalogue } from '../data/repository'
 import { useNow } from '../lib/clock'
 import { useDocumentTitle } from '../lib/hooks'
 import { isClosingSoon, isOpen } from '../lib/listings'
@@ -56,7 +56,7 @@ function SectionTitle({ title, note, live, children }: { title: string; note: st
 
 export function TodayPage() {
   useDocumentTitle()
-  const listings = useListings()
+  const { listings, sellers, failed, retry } = useCatalogue()
   const now = useNow(listings)
 
   const open = listings?.filter((listing) => isOpen(listing, now)) ?? []
@@ -140,15 +140,30 @@ export function TodayPage() {
             See all
           </Link>
         </SectionTitle>
-        {listings ? <ListingGrid listings={rest} now={now} /> : <ListingGridSkeleton />}
+        {failed ? (
+          <div role="alert" className="card space-y-3 p-4 text-center">
+            <p className="text-sm font-bold">Couldn't load listings. Check your connection.</p>
+            <button type="button" className="btn btn-dark cursor-pointer" onClick={retry}>
+              Try again
+            </button>
+          </div>
+        ) : !listings ? (
+          <ListingGridSkeleton />
+        ) : listings.length === 0 ? (
+          <p className="card text-muted p-4 text-center text-sm">Nothing is listed yet. Be the first to sell.</p>
+        ) : (
+          <ListingGrid listings={rest} now={now} />
+        )}
       </section>
 
       <SellBanner />
 
-      <p className="text-muted flex items-center justify-center gap-1.5 text-center text-[11px]">
-        <Info className="size-3.5 shrink-0" aria-hidden="true" />
-        Preview with sample listings. These sellers and prices are made up.
-      </p>
+      {sellers.some((seller) => seller.sample) && (
+        <p className="text-muted flex items-center justify-center gap-1.5 text-center text-[11px]">
+          <Info className="size-3.5 shrink-0" aria-hidden="true" />
+          Preview with sample listings. These sellers and prices are made up.
+        </p>
+      )}
       <AffiliationNote />
     </div>
   )
