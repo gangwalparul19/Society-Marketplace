@@ -9,6 +9,7 @@ import {
   PackageX,
   Pencil,
   Share2,
+  Sparkles,
   Store,
 } from 'lucide-react'
 import { useState, type CSSProperties } from 'react'
@@ -102,10 +103,12 @@ const delay = (ms: number) => ({ '--delay': `${ms}ms` }) as CSSProperties
 /** The message to the seller: copy it for a sample one, or open their number for a real one. */
 function MessageSheet({ open, onClose, listing, seller }: { open: boolean; onClose: () => void; listing: Listing; seller: Seller }) {
   const toast = useToast()
-  const { status } = useAuth()
+  const { status, preview } = useAuth()
   const [number, setNumber] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const signedIn = status === 'signedIn'
+  // A demo shop on the live site has no number to protect, so nobody is asked to sign in for it.
+  const demo = seller.sample && !preview
   const price = listing.priceKind === 'ask' ? '' : ` (${[formatPrice(listing), listing.unit].filter(Boolean).join(' ')})`
   const message = `Hi ${seller.shopName}, I'm interested in ${listing.title}${price}. Is it available?`
 
@@ -133,8 +136,12 @@ function MessageSheet({ open, onClose, listing, seller }: { open: boolean; onClo
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title={signedIn ? `Message ${seller.shopName}` : 'Sign in to contact the seller'}>
-      {!signedIn ? (
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={signedIn || demo ? `Message ${seller.shopName}` : 'Sign in to contact the seller'}
+    >
+      {!signedIn && !demo ? (
         <>
           <p className="text-muted mb-4 text-sm">
             Sellers' numbers are shown only to signed-in people, which keeps them away from spam.
@@ -148,7 +155,7 @@ function MessageSheet({ open, onClose, listing, seller }: { open: boolean; onClo
           <p className="bg-raised rounded-2xl rounded-tl-md p-3 text-sm leading-relaxed">{message}</p>
           {seller.sample ? (
             <>
-              <p className="text-muted my-3 text-xs">This is a sample listing, so there is no seller number to open.</p>
+              <p className="text-muted my-3 text-xs">This is a demo shop, so there is no seller number to open.</p>
               <button type="button" className="btn btn-primary w-full cursor-pointer" onClick={copy}>
                 <Copy className="size-4" aria-hidden="true" />
                 Copy message
@@ -192,7 +199,7 @@ function ListingDetail({ listing, more }: { listing: Listing; more: Listing[] })
   const own = shop.data?.id === listing.sellerId
 
   const trust = [
-    { icon: BadgeCheck, label: 'Approved resident' },
+    seller.sample ? { icon: Sparkles, label: 'Demo shop' } : { icon: BadgeCheck, label: 'Approved resident' },
     { icon: Handshake, label: 'Pay the seller directly' },
     { icon: MapPin, label: `In ${seller.tower}` },
   ]
@@ -323,10 +330,11 @@ function ListingDetail({ listing, more }: { listing: Listing; more: Listing[] })
                 <button
                   type="button"
                   aria-label="Message on WhatsApp"
-                  className="btn btn-outline size-14 shrink-0 cursor-pointer p-0"
+                  className="btn btn-outline min-h-14 shrink-0 cursor-pointer gap-1.5 px-3.5"
                   onClick={() => setSheet('message')}
                 >
-                  <MessageCircle className="size-6" aria-hidden="true" />
+                  <MessageCircle className="size-5" aria-hidden="true" />
+                  WhatsApp
                 </button>
               )}
               <button type="button" className="btn btn-primary min-h-14 flex-1 cursor-pointer text-base" disabled={!open} onClick={() => setSheet('order')}>

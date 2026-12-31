@@ -41,7 +41,10 @@ export interface Seller {
   /** Flat numbers are never public, so only the tower is kept here. */
   tower: string
   about: string
-  /** Made up, for the preview. */
+  /**
+   * Made up: a sample shop in the preview, or a demo shop in the database. Nobody receives
+   * its orders or messages, and the app says so wherever it appears.
+   */
   sample?: boolean
 }
 

@@ -1,7 +1,11 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach } from 'vitest'
 import { resetMarket } from '../data/repository'
+
+// The first screen of a test file loads the app cold. With every suite running at once (the
+// database suites start Postgres), that can take longer than the default one second.
+configure({ asyncUtilTimeout: 4000 })
 
 // Tests that run in Node (for example tests/brand.test.ts) have no window to prepare.
 if (typeof window !== 'undefined') {

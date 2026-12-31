@@ -1,9 +1,33 @@
 import { describe, expect, it } from 'vitest'
+import { bundledImage, isBundledPath } from '../data/art'
 import type { Listing, Seller } from '../data/types'
-import { closingLabel, countdown, formatPrice, isClosingSoon, isOpen, searchListings } from './listings'
+import { closingLabel, countdown, formatPrice, isClosingSoon, isOpen, nextDailyCutoff, searchListings } from './listings'
 
 const now = new Date('2027-01-04T10:00:00+05:30')
 const at = (minutes: number) => new Date(now.getTime() + minutes * 60_000).toISOString()
+
+describe('demo listings', () => {
+  it('keep their cut-off time of day, moved on to the next one still ahead', () => {
+    expect(nextDailyCutoff(at(30), now)).toBe(at(30))
+    expect(nextDailyCutoff(at(-30), now)).toBe(at(24 * 60 - 30))
+    // Seeded a week ago at 1 pm.
+    expect(nextDailyCutoff(at(3 * 60 - 7 * 24 * 60), now)).toBe(at(3 * 60))
+    expect(nextDailyCutoff(at(0), now)).toBe(at(24 * 60))
+  })
+
+  it('use the pictures that ship with the app, and nothing else', () => {
+    expect(bundledImage('/photos/thali-2.webp')).toEqual({
+      src: '/photos/thali-2.webp',
+      thumb: '/photos/thali-2-480.webp',
+      og: '/og/thali.jpg',
+      path: '/photos/thali-2.webp',
+    })
+    expect(bundledImage('/photos/money-plant.webp').og).toBe('/og/money-plant.jpg')
+    for (const path of ['shop/listing/a.jpg', '/photos/../secret.webp', 'https://x.test/photos/a.webp', '/photos/a.jpg']) {
+      expect(isBundledPath(path), path).toBe(false)
+    }
+  })
+})
 
 const listing = (overrides: Partial<Listing>): Listing => ({
   id: 'a',

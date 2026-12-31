@@ -4,7 +4,8 @@
  * column and function named here exists in those migrations.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { soldOutAfterEdit } from '../lib/listings'
+import { nextDailyCutoff, soldOutAfterEdit } from '../lib/listings'
+import { bundledImage, isBundledPath } from './art'
 import { listen } from '../lib/stream'
 import { normalizePhone } from '../lib/validate'
 import type { MarketBackend } from './market'
@@ -61,7 +62,9 @@ const toOrder = (row: Row): Order => ({
 export function createSupabaseMarket(client: SupabaseClient): MarketBackend {
   const files = () => client.storage.from(BUCKET)
   const address = (path: string) => files().getPublicUrl(path).data.publicUrl
-  const toImage = (path: string): ListingImage => ({ src: address(path), thumb: address(thumbPath(path)), path })
+  // Demo shops use the pictures that ship with the app instead of uploaded ones.
+  const toImage = (path: string): ListingImage =>
+    isBundledPath(path) ? bundledImage(path) : { src: address(path), thumb: address(thumbPath(path)), path }
 
   const toListing = (row: Row): Listing => ({
     id: row.id,
@@ -94,7 +97,7 @@ export function createSupabaseMarket(client: SupabaseClient): MarketBackend {
 
     async catalogue() {
       const [sellers, listings] = await Promise.all([
-        client.from('sellers').select('id,shop_name,tower,about'),
+        client.from('sellers').select('id,shop_name,tower,about,demo'),
         client.from('listings').select(LISTING).order('created_at', { ascending: false }).limit(500),
       ])
       const shops: Seller[] = check(sellers).map((row: Row) => ({
@@ -102,11 +105,22 @@ export function createSupabaseMarket(client: SupabaseClient): MarketBackend {
         shopName: row.shop_name,
         tower: row.tower,
         about: row.about,
+        ...(row.demo ? { sample: true } : {}),
       }))
       // Sellers can read their own listings even when the shop is not public.
       const open = new Set(shops.map((shop) => shop.id))
-      const posted: Listing[] = check(listings).map(toListing)
-      return { sellers: shops, listings: posted.filter((listing) => open.has(listing.sellerId)) }
+      const demos = new Set(shops.filter((shop) => shop.sample).map((shop) => shop.id))
+      const now = new Date()
+      const posted: Listing[] = check(listings)
+        .map(toListing)
+        .filter((listing: Listing) => open.has(listing.sellerId))
+        // A demo's cut-off comes round again each day, so the demo never looks closed.
+        .map((listing: Listing) =>
+          demos.has(listing.sellerId) && listing.closesAt
+            ? { ...listing, closesAt: nextDailyCutoff(listing.closesAt, now) }
+            : listing,
+        )
+      return { sellers: shops, listings: posted }
     },
 
     async myShop() {

@@ -1,11 +1,13 @@
 import { ArrowRight, Plus, X } from 'lucide-react'
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { Link } from 'react-router'
-import { useCatalogue } from '../data/repository'
+import { myShop, useCatalogue } from '../data/repository'
 import type { Listing, Seller } from '../data/types'
 import { formatPrice, isOpen } from '../lib/listings'
 import { usePauseOffscreen, useReducedMotion } from '../lib/motion'
 import { markSeen, useSeen } from '../lib/seen'
+import { DemoTag } from './About'
+import { useAuth } from './auth-context'
 import { Countdown } from './Countdown'
 import { DietMark } from './DietMark'
 import { Photo } from './Photo'
@@ -20,6 +22,9 @@ interface Story {
 export function StoryRail({ listings, now }: { listings: Listing[]; now: Date }) {
   const seen = useSeen()
   const { sellers } = useCatalogue()
+  const { status } = useAuth()
+  const shop = myShop.use(status === 'signedIn')
+  const selling = status === 'signedIn' && shop.data?.status === 'approved'
   const rail = usePauseOffscreen<HTMLUListElement>()
   // The queue is fixed while the viewer is open, so rings don't reshuffle under the viewer.
   const [viewing, setViewing] = useState<{ queue: Story[]; start: number } | null>(null)
@@ -36,14 +41,17 @@ export function StoryRail({ listings, now }: { listings: Listing[]; now: Date })
   return (
     <>
       <ul ref={rail} className="rail" data-scroll-x aria-label="Shops near you">
-        <li className="w-[4.75rem]">
-          <Link to="/post" viewTransition className="flex flex-col items-center gap-1.5 text-center transition-transform active:scale-90">
-            <span className="border-brand text-brand-ink bg-brand-soft grid size-[4.75rem] place-items-center rounded-full border-2 border-dashed">
-              <Plus className="size-7" aria-hidden="true" />
-            </span>
-            <span className="text-[11px] leading-tight font-bold">Your shop</span>
-          </Link>
-        </li>
+        {/* Only for sellers: buyers took a "+" circle to be theirs to tap. */}
+        {selling && (
+          <li className="w-[4.75rem]">
+            <Link to="/post/new" viewTransition className="flex flex-col items-center gap-1.5 text-center transition-transform active:scale-90">
+              <span className="border-brand text-brand-ink bg-brand-soft grid size-[4.75rem] place-items-center rounded-full border-2 border-dashed">
+                <Plus className="size-7" aria-hidden="true" />
+              </span>
+              <span className="text-[11px] leading-tight font-bold">New post</span>
+            </Link>
+          </li>
+        )}
         {stories.map((story, index) => (
           <li key={story.seller.id} className="enter w-[4.75rem]" style={{ '--delay': `${index * 60}ms` } as CSSProperties}>
             <button
@@ -134,7 +142,10 @@ function StoryViewer({ stories, start, onClose }: { stories: Story[]; start: num
           <SellerAvatar seller={seller} />
           <div className="min-w-0 flex-1 leading-tight">
             <p className="truncate text-sm font-extrabold">{seller.shopName}</p>
-            <p className="text-xs text-white/70">{seller.tower}</p>
+            <p className="flex items-center gap-1.5 text-xs text-white/70">
+              {seller.tower}
+              {seller.sample && <DemoTag />}
+            </p>
           </div>
           <button type="button" aria-label="Close" onClick={onClose} className="btn size-11 bg-white/15 p-0 text-white">
             <X className="size-5" aria-hidden="true" />

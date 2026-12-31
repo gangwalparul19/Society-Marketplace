@@ -1,4 +1,4 @@
-import { ArrowRight, BadgeIndianRupee, Camera, ShieldCheck } from 'lucide-react'
+import { ArrowRight, Camera, Check, LogIn, ShieldCheck } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { Link, Navigate } from 'react-router'
 import { useAuth } from '../components/auth-context'
@@ -7,15 +7,61 @@ import { Reveal } from '../components/Reveal'
 import { DemoShopButton, PendingShop, ShopForm } from '../components/ShopForm'
 import { categories } from '../data/categories'
 import { myShop } from '../data/repository'
+import type { ShopStatus } from '../data/types'
 import { signInPath } from '../lib/auth/next'
 import { useDocumentTitle } from '../lib/hooks'
 import { usePauseOffscreen } from '../lib/motion'
 
 const steps = [
-  { icon: ShieldCheck, title: 'Sign in with Google', text: 'Takes a few seconds.' },
-  { icon: BadgeIndianRupee, title: 'Confirm you live here', text: 'Send a code on WhatsApp. An admin approves you.' },
+  { icon: LogIn, title: 'Sign in with Google', text: 'Takes a few seconds.' },
+  { icon: ShieldCheck, title: 'Confirm you live here', text: 'Send a code on WhatsApp. An admin approves you.' },
   { icon: Camera, title: 'Post in under a minute', text: 'Up to five photos, a price and when you stop taking orders.' },
 ]
+
+/** What a signed-in applicant goes through, so they can see where they are. */
+const applying = [
+  { title: 'Apply', text: 'Your shop name, tower and WhatsApp number.' },
+  { title: 'Verify on WhatsApp', text: 'Send your code, so the admin knows the number is yours.' },
+  { title: 'Get approved', text: 'The admin checks that you live here. Then post your first listing.' },
+]
+
+function ApplicationProgress({ status }: { status: ShopStatus | undefined }) {
+  // A rejected application goes back to the form, so it is on the first step again.
+  const current = status === 'pending' ? 1 : 0
+  return (
+    <div>
+      <ol aria-label="Steps to open your shop" className="grid grid-cols-3 gap-2 lg:grid-cols-1 lg:gap-4">
+        {applying.map(({ title, text }, index) => {
+          const done = index < current
+          const here = index === current
+          return (
+            <li
+              key={title}
+              aria-current={here ? 'step' : undefined}
+              className="flex flex-col items-center gap-1.5 text-center lg:flex-row lg:items-start lg:gap-3 lg:text-left"
+            >
+              <span
+                className={`grid size-9 shrink-0 place-items-center rounded-full text-xs font-extrabold ${
+                  done ? 'logo' : here ? 'logo ring-brand/25 ring-4' : 'border-line bg-surface text-muted border'
+                }`}
+              >
+                {done ? <Check className="size-4" aria-hidden="true" /> : index + 1}
+                <span className="sr-only">{done ? ', done' : here ? ', you are here' : ''}</span>
+              </span>
+              <div className="min-w-0">
+                <p className={`text-xs leading-tight font-bold lg:text-sm ${here || done ? '' : 'text-muted'}`}>{title}</p>
+                <p className="text-muted mt-0.5 hidden text-sm lg:block">{text}</p>
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+      <p className="text-muted mt-3 text-center text-xs lg:hidden">
+        Step {current + 1} of 3: {applying[current].text}
+      </p>
+    </div>
+  )
+}
 
 const delay = (value: string) => ({ '--delay': value }) as CSSProperties
 
@@ -50,8 +96,8 @@ export function PostPage() {
       <div className="mx-auto max-w-lg space-y-4 pt-2 md:pt-6 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] lg:items-start lg:gap-10 lg:space-y-0 lg:pt-8">
         <div className="space-y-4 lg:sticky lg:top-24">
           <h1 className="display enter text-[1.65rem] sm:text-3xl">Sell to your neighbours</h1>
-          <div className="tint-panel enter hidden rounded-2xl p-6 lg:block">
-            <Steps list={steps.slice(1)} />
+          <div className="tint-panel enter rounded-2xl p-4 lg:p-6">
+            <ApplicationProgress status={mine?.status} />
           </div>
         </div>
         <div className="space-y-4">
@@ -72,25 +118,6 @@ export function PostPage() {
   }
 
   return <Pitch signUp={status === 'needsProfile'} />
-}
-
-/** The remaining steps, beside the application form on laptops. */
-function Steps({ list }: { list: typeof steps }) {
-  return (
-    <ol className="space-y-4">
-      {list.map(({ icon: Icon, title, text }) => (
-        <li key={title} className="flex items-start gap-3">
-          <span className="logo grid size-10 shrink-0 place-items-center rounded-xl">
-            <Icon className="size-5" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="text-sm font-bold">{title}</p>
-            <p className="text-muted mt-0.5 text-sm">{text}</p>
-          </div>
-        </li>
-      ))}
-    </ol>
-  )
 }
 
 function Pitch({ signUp }: { signUp: boolean }) {

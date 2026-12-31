@@ -1,8 +1,11 @@
-import { ArrowRight, Info, Search } from 'lucide-react'
+import { ArrowRight, Search, Share2, Store } from 'lucide-react'
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { AffiliationNote } from '../components/About'
+import { AffiliationNote, DemoBanner } from '../components/About'
+import { EmptyState } from '../components/EmptyState'
+import { HowItWorks } from '../components/HowItWorks'
 import { ListingGrid, ListingGridSkeleton } from '../components/ListingCard'
+import { ShareSheet } from '../components/ShareSheet'
 import { Photo } from '../components/Photo'
 import { Reveal } from '../components/Reveal'
 import { Spotlight } from '../components/Spotlight'
@@ -14,6 +17,7 @@ import { useNow } from '../lib/clock'
 import { useDocumentTitle } from '../lib/hooks'
 import { isClosingSoon, isOpen } from '../lib/listings'
 import { usePauseOffscreen, useReducedMotion } from '../lib/motion'
+import { appShare } from '../lib/share'
 
 function greeting(now: Date) {
   const hour = now.getHours()
@@ -66,6 +70,7 @@ export function TodayPage() {
   const rest = open.filter((listing) => !isClosingSoon(listing, now))
   // Once loaded with nothing closing, the banner takes the whole width on laptops.
   const spotlight = !listings || closingSoon.length > 0
+  const demo = sellers.some((seller) => seller.sample)
 
   return (
     <div className="space-y-10 pt-3 lg:space-y-12 lg:pt-8">
@@ -108,6 +113,7 @@ export function TodayPage() {
               Sell something
             </Link>
           </div>
+          {demo && <DemoBanner className="mt-4 max-w-md lg:mt-6" />}
         </section>
 
         <div className="min-w-0 lg:order-4 lg:col-span-12">
@@ -163,6 +169,8 @@ export function TodayPage() {
         </nav>
       </div>
 
+      <HowItWorks />
+
       <section>
         <SectionTitle title="Available now" note="Fresh from your neighbours">
           <Link to="/search" viewTransition className="btn btn-soft min-h-10 shrink-0 px-3.5 text-[13px]">
@@ -179,7 +187,7 @@ export function TodayPage() {
         ) : !listings ? (
           <ListingGridSkeleton />
         ) : listings.length === 0 ? (
-          <p className="card text-muted p-4 text-center text-sm">Nothing is listed yet. Be the first to sell.</p>
+          <OpeningSoon />
         ) : (
           <ListingGrid listings={rest} now={now} />
         )}
@@ -187,16 +195,36 @@ export function TodayPage() {
 
       <SellBanner />
 
-      {sellers.some((seller) => seller.sample) && (
-        <p className="text-muted flex items-center justify-center gap-1.5 text-center text-[11px]">
-          <Info className="size-3.5 shrink-0" aria-hidden="true" />
-          Preview with sample listings. These sellers and prices are made up.
-        </p>
-      )}
       <div className="lg:hidden">
         <AffiliationNote />
       </div>
     </div>
+  )
+}
+
+/** Before the first seller posts: what is coming, and the two ways to help it along. */
+function OpeningSoon() {
+  const [sharing, setSharing] = useState(false)
+  return (
+    <>
+      <EmptyState
+        icon={Store}
+        title="Shops are opening soon"
+        text={`Neighbours in ${appConfig.societyName} are setting up their shops. Open yours, or tell your society group about the app.`}
+      >
+        <div className="flex flex-wrap justify-center gap-2">
+          <Link to="/post" viewTransition className="btn btn-primary">
+            <Store className="size-4" aria-hidden="true" />
+            Open your shop
+          </Link>
+          <button type="button" className="btn btn-outline cursor-pointer" onClick={() => setSharing(true)}>
+            <Share2 className="size-4" aria-hidden="true" />
+            Share the app
+          </button>
+        </div>
+      </EmptyState>
+      <ShareSheet open={sharing} onClose={() => setSharing(false)} content={appShare()} />
+    </>
   )
 }
 

@@ -30,5 +30,13 @@ export function shopShare(seller: Seller): ShareContent {
   }
 }
 
+export function appShare(): ShareContent {
+  return {
+    title: appConfig.appName,
+    text: `${appConfig.appName}: ${appConfig.tagline.toLowerCase()}, for ${appConfig.societyName}`,
+    path: '/',
+  }
+}
+
 /** Opens WhatsApp with the message filled in; the person picks the chat or group. */
 export const whatsappShareUrl = (message: string) => `https://wa.me/?text=${encodeURIComponent(message)}`

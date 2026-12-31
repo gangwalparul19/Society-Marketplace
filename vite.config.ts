@@ -80,6 +80,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.ts'],
+    // Screens wait up to 4 s for a cold first load (src/test/setup.ts), so a test needs more than 5 s.
+    testTimeout: 15_000,
     // Tests never talk to a real server, whatever is in .env.local.
     env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_PUBLISHABLE_KEY: '', VITE_VAPID_PUBLIC_KEY: '' },
   },

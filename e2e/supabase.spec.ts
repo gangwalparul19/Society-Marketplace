@@ -127,7 +127,8 @@ test('sign in through Supabase, order what a seller posted, and sign out', async
   await page.goto(`/listing/${listingId}`)
   await expect(page.getByRole('heading', { level: 1, name: 'Paneer paratha' })).toBeVisible()
   // What a seller posted is not labelled as made up.
-  await expect(page.getByText('sample listings')).toHaveCount(0)
+  await expect(page.getByText(/demo shop/i)).toHaveCount(0)
+  await expect(page.getByText('Approved resident')).toBeVisible()
   await page.getByRole('button', { name: 'Order now' }).click()
   await page.getByRole('dialog').getByRole('link', { name: 'Sign in' }).click()
   await expect(page.getByText('Preview mode')).toHaveCount(0)

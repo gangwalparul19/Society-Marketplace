@@ -111,6 +111,15 @@ The user asked for the backend and screens before creating any account. `supabas
 
 Still to check with real accounts: photo upload to Supabase storage, ordering between two accounts, and sign-in from a link opened in WhatsApp. Sellers are not yet told about a new order; they see it when they open the dashboard (alerts are Task 8).
 
+## Demo shops and clarity pass (after go-live)
+
+The live site had no listings, so the user asked for demo shops they can remove once real sellers join.
+
+- `supabase/migrations/0005_demo_shops.sql`: `sellers.demo`, demo shops have no owner, and triggers refuse orders and number requests for them. `supabase/seed/demo_shops.sql` adds 10 shops with 21 listings using bundled CC0 photos; `remove_demo_shops.sql` deletes them. The user runs these by hand (SETUP.md section 6), 0005 before the new code goes live.
+- The app marks demo shops everywhere (banner on Today, "Demo" tag, notices, honest trust tile), explains instead of opening the order form, and moves a demo's daily cut-off on so it never looks closed.
+- Clarity: a dismissible "How it works" strip, an opening-soon empty state, a labelled WhatsApp button, no "↗" on cards, the "+" story circle for approved sellers only, and a 3-step progress tracker on the seller application.
+- Link previews now run in a Cloudflare Worker (`worker/`, `run_worker_first` in `wrangler.jsonc`), because the live site is a Worker and does not run `functions/`. It needs the two Supabase values as Worker variables.
+
 ## Tasks
 
 ### [x] Task 1: Clickable app with sample listings

@@ -18,7 +18,7 @@ describe('Today', () => {
     expect(await heading('Veg thali lunch')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Closing soon' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Available now' })).toBeInTheDocument()
-    expect(screen.getByText(/sample listings/i)).toBeInTheDocument()
+    expect(screen.getByText(/looking at demo shops/i)).toBeInTheDocument()
     expect(screen.getByText(/not run by the builder or the society/i)).toBeInTheDocument()
   })
 
@@ -147,7 +147,7 @@ describe('Listing', () => {
 
   it.each(['/listing/veg-thali', '/shop/tiffin'])('says the data is made up on %s', async (path) => {
     renderAt(path)
-    expect(await screen.findByText(/these sellers and prices are made up/i)).toBeInTheDocument()
+    expect(await screen.findByText(/demo shop\. it is made up/i)).toBeInTheDocument()
   })
 
   it('does not take orders when sold out', async () => {

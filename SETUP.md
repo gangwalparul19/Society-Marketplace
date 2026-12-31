@@ -115,6 +115,46 @@ If nothing arrives: **Edge Functions → push → Logs** shows each send. A `401
 - **Android:** Chrome and the installed app both work. Some phones delay notifications for apps under battery
   saving.
 
+## 6. Demo shops and link previews
+
+**Order matters.** The app now asks the database which shops are demos. Do 6.1 before the new code goes
+live (before you push it), or the home page shows "Couldn't load listings" until you do.
+
+### 6.1 Add the demo shops
+
+In the Supabase **SQL Editor**, run each of these once, in this order:
+
+1. [0005_demo_shops.sql](supabase/migrations/0005_demo_shops.sql) adds the `demo` mark and the rule that
+   refuses orders and number requests for demo shops.
+2. [demo_shops.sql](supabase/seed/demo_shops.sql) adds 10 demo shops with 21 listings. Their photos ship with
+   the app, so nothing needs uploading. Running it again changes nothing.
+
+Check: the home page says "You're looking at demo shops", and each card shows a small **Demo** mark. Tapping
+**Order now** on a demo listing explains that ordering is off instead of opening the form.
+
+### 6.2 Link previews on WhatsApp
+
+The live site runs as a Cloudflare Worker, which now writes each listing's name, price and photo into shared
+links. It reads the database with the same two public values the website uses:
+
+1. Cloudflare dashboard → **Workers & Pages** → **padosi-bazaar** → **Settings** → **Variables and Secrets** →
+   **Add**.
+2. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, type **Text**, with the same values as in
+   `.env.local` (and in the build variables). Save and deploy.
+
+`wrangler.jsonc` has `keep_vars: true`, so later deploys keep these two.
+
+Check: open `https://<your site>/listing/0de00001-0000-4000-8000-000000000001`, right-click → **View page
+source**, and look for `og:title` with "Veg thali lunch · ₹120 per plate". Or paste the link into a WhatsApp chat
+with yourself and wait for the preview card. WhatsApp keeps old previews for a while, so test with a link you
+have not shared before.
+
+### 6.3 Remove the demo shops
+
+When real sellers have joined, run [remove_demo_shops.sql](supabase/seed/remove_demo_shops.sql) in the
+**SQL Editor**. It deletes only shops marked as demos, with their listings, follows and notifications, and
+ends by showing `0`. The demo banner disappears by itself. Nothing in the app needs changing.
+
 ## Good to know
 
 - Google's consent screen shows `<project-ref>.supabase.co` until Supabase has a custom domain (a paid add-on)

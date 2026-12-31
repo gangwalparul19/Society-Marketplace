@@ -6,6 +6,7 @@ import type { Listing } from '../data/types'
 import { formatPrice } from '../lib/listings'
 import { usePauseOffscreen, useReducedMotion } from '../lib/motion'
 import { markPhoto } from '../lib/transition'
+import { DemoTag } from './About'
 import { Countdown } from './Countdown'
 import { DietMark } from './DietMark'
 import { Photo } from './Photo'
@@ -79,6 +80,7 @@ export function Spotlight({ listings }: { listings: Listing[] }) {
                     <span className="truncate">
                       {seller.shopName} · {seller.tower}
                     </span>
+                    {seller.sample && <DemoTag />}
                   </p>
                   <div className="mt-1.5 flex items-center gap-2">
                     {listing.diet && <DietMark diet={listing.diet} />}

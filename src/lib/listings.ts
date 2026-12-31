@@ -24,6 +24,14 @@ export function soldOutAfterEdit(
   return previous?.quantityLeft === 0 ? false : (previous?.soldOut ?? false)
 }
 
+/** The same time of day as `closesAt`, moved on by whole days until it is after `now`. */
+export function nextDailyCutoff(closesAt: string, now: Date): string {
+  const time = new Date(closesAt).getTime()
+  if (time > now.getTime()) return closesAt
+  const days = Math.floor((now.getTime() - time) / (24 * HOUR)) + 1
+  return new Date(time + days * 24 * HOUR).toISOString()
+}
+
 export function isOpen(listing: Listing, now: Date): boolean {
   if (listing.soldOut) return false
   return !listing.closesAt || new Date(listing.closesAt) > now

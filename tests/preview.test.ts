@@ -63,6 +63,13 @@ describe('link previews', () => {
       image: 'https://project.test/storage/v1/object/public/listing-photos/s/l/a.jpg',
     })
 
+    // A demo shop's listing says so first, and uses the picture that ships with the app.
+    rows[0].sellers = { shop_name: 'Sunday Tiffin Kitchen', tower: 'Tower B', demo: true } as (typeof rows)[0]['sellers']
+    rows[0].listing_images = [{ position: 0, path: '/photos/thali-2.webp' }]
+    expect(await storedPreview(`/listing/${id}`, origin, env)).toMatchObject({
+      description: expect.stringMatching(/^Demo shop, not a real offer\. Paneer paratha/),
+      image: `${origin}/og/thali.jpg`,
+    })
     // Nothing but a well-formed id reaches the query.
     fetched.mockClear()
     expect(await storedPreview('/listing/1&select=*', origin, env)).toBeNull()

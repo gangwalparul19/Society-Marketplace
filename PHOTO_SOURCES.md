@@ -24,3 +24,15 @@ The files in `public/og/` are cropped JPEG copies of the same pictures, used for
 | bicycle.webp | CC0 | https://commons.wikimedia.org/wiki/File:Bicycle_with_a_flower_box_(Unsplash).jpg |
 | desk.webp | CC0 | https://commons.wikimedia.org/wiki/File:Books_in_stack_with_lamps_(Unsplash).jpg |
 | books.webp | CC0 | https://commons.wikimedia.org/wiki/File:Stack_of_multicolored_books_on_a_table.jpg |
+
+These are used only by the demo shops in `supabase/seed/demo_shops.sql`. Each was checked as CC0
+on its Commons page, and none shows a person or a brand logo.
+
+| File | Licence | Source |
+| --- | --- | --- |
+| samosa.webp | CC0 | https://commons.wikimedia.org/wiki/File:Samosa_with_sweet_chutney.jpg |
+| idli.webp | CC0 | https://commons.wikimedia.org/wiki/File:Breakfast_idli_sambar.jpg |
+| money-plant.webp | CC0 | https://commons.wikimedia.org/wiki/File:Golden_Pothos_(Money_Plant).jpg |
+| succulent.webp | CC0 | https://commons.wikimedia.org/wiki/File:Macro_Suculent_Plant.jpg |
+| crayons.webp | CC0 | https://commons.wikimedia.org/wiki/File:Mini_crayons_(Unsplash).jpg |
+| flower-pots.webp | CC0 | https://commons.wikimedia.org/wiki/File:Potted_Plant_-_50087602963.jpg |

@@ -25,7 +25,24 @@ export function OrderSheet({
   listing: Listing
   seller: Seller
 }) {
-  const { status } = useAuth()
+  const { status, preview } = useAuth()
+
+  // The database refuses orders to its demo shops, so say so before anyone fills in the form.
+  // The preview keeps its orders on this device, so there the form can be tried.
+  if (seller.sample && !preview) {
+    return (
+      <Sheet open={open} onClose={onClose} title="This is a demo shop">
+        <p className="text-muted text-sm leading-relaxed">
+          Ordering is switched off here, because no one runs this shop. With a real shop you choose how many and
+          pickup or delivery, the seller confirms in the app, and you pay them directly.
+        </p>
+        <p className="text-muted mt-2 text-sm">Real neighbours' shops are coming soon.</p>
+        <button type="button" className="btn btn-primary mt-4 w-full cursor-pointer" onClick={onClose}>
+          Got it
+        </button>
+      </Sheet>
+    )
+  }
 
   return (
     <Sheet open={open} onClose={onClose} title={status === 'signedIn' ? 'Place your order' : 'Sign in to order'}>
@@ -116,7 +133,7 @@ function OrderForm({ listing, seller, onDone }: { listing: Listing; seller: Sell
       />
       <Field label="Note for the seller (optional)" maxLength={200} value={note} onChange={(event) => setNote(event.target.value)} />
 
-      {seller.sample && <p className="text-muted text-xs">This is a sample seller, so no one will answer.</p>}
+      {seller.sample && <p className="text-muted text-xs">This is a demo shop, so no one will answer.</p>}
       <FormError>{error}</FormError>
 
       <div className="flex items-center justify-between gap-3 pt-1">

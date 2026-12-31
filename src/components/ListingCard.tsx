@@ -1,9 +1,10 @@
-import { ArrowUpRight, Flame, Images } from 'lucide-react'
+import { Flame, Images } from 'lucide-react'
 import { Link } from 'react-router'
 import { sellerById } from '../data/repository'
 import type { Listing } from '../data/types'
 import { formatPrice, isOpen } from '../lib/listings'
 import { markPhoto } from '../lib/transition'
+import { DemoTag } from './About'
 import { Countdown } from './Countdown'
 import { DietMark } from './DietMark'
 import { Photo } from './Photo'
@@ -62,20 +63,13 @@ export function ListingCard({ listing, now, showSeller = true }: { listing: List
           <p className="text-muted flex items-center gap-1.5 text-[11px] font-medium">
             <SellerAvatar seller={seller} size="xs" />
             <span className="truncate">{seller.shopName}</span>
+            {seller.sample && <DemoTag />}
           </p>
         )}
-        <div className="mt-auto flex items-end justify-between gap-1 pt-1.5">
-          <p className="min-w-0 leading-tight">
-            <span className="block text-[16px] font-extrabold tracking-tight">{formatPrice(listing)}</span>
-            <span className="text-muted block text-[10.5px]">{listing.unit ?? '\u00a0'}</span>
-          </p>
-          <span
-            aria-hidden="true"
-            className="bg-brand-soft text-brand-ink group-hover:bg-ink group-hover:text-page grid size-9 shrink-0 place-items-center rounded-xl transition-all duration-300 group-hover:rotate-45"
-          >
-            <ArrowUpRight className="size-4" />
-          </span>
-        </div>
+        <p className="mt-auto min-w-0 pt-1.5 leading-tight">
+          <span className="block text-[16px] font-extrabold tracking-tight">{formatPrice(listing)}</span>
+          <span className="text-muted block text-[10.5px]">{listing.unit ?? '\u00a0'}</span>
+        </p>
       </div>
     </Link>
   )

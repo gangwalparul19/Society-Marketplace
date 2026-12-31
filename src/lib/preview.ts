@@ -3,6 +3,7 @@
  * run no scripts, so the server (functions/) writes the tags for the page being shared.
  */
 import { appConfig } from '../config'
+import { bundledImage, isBundledPath } from '../data/art'
 import { sampleListings, sampleSellers } from '../data/sample'
 import type { Listing, Seller } from '../data/types'
 import { listingShare, shopShare } from './share'
@@ -76,8 +77,8 @@ export async function storedPreview(pathname: string, origin: string, env: Previ
 
   const query =
     section === 'listing'
-      ? `listings?id=eq.${id}&select=title,description,price_kind,price,unit,listing_images(position,path),sellers(shop_name,tower)`
-      : `sellers?id=eq.${id}&select=shop_name,tower,about`
+      ? `listings?id=eq.${id}&select=title,description,price_kind,price,unit,listing_images(position,path),sellers(shop_name,tower,demo)`
+      : `sellers?id=eq.${id}&select=shop_name,tower,about,demo`
   const response = await fetch(`${url}/rest/v1/${query}`, { headers: { apikey: key } })
   const [row]: Row[] = response.ok ? await response.json() : []
   if (!row) return null
@@ -88,9 +89,11 @@ export async function storedPreview(pathname: string, origin: string, env: Previ
     tower: (row.sellers ?? row).tower,
     about: row.about ?? '',
   }
+  // First, as for the samples, because chat apps cut long descriptions short.
+  const demo = (row.sellers ?? row).demo ? 'Demo shop, not a real offer. ' : ''
   if (section === 'shop') {
     const share = shopShare(seller)
-    return { ...appPreview(origin), title: share.title, description: share.text, url: origin + share.path }
+    return { ...appPreview(origin), title: share.title, description: demo + share.text, url: origin + share.path }
   }
   const listing = {
     id: id!,
@@ -101,11 +104,16 @@ export async function storedPreview(pathname: string, origin: string, env: Previ
   } as Listing
   const share = listingShare(listing, seller)
   const cover = [...(row.listing_images ?? [])].sort((a: Row, b: Row) => a.position - b.position)[0]
+  const image = !cover
+    ? appPreview(origin).image
+    : isBundledPath(cover.path)
+      ? origin + bundledImage(cover.path).og
+      : `${url}/storage/v1/object/public/listing-photos/${cover.path}`
   return {
     title: share.title,
-    description: `${share.text}. ${row.description}`,
+    description: `${demo}${share.text}. ${row.description}`,
     url: origin + share.path,
-    image: cover ? `${url}/storage/v1/object/public/listing-photos/${cover.path}` : appPreview(origin).image,
+    image,
   }
 }
 

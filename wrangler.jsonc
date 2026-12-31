@@ -1,11 +1,19 @@
 // Tells `wrangler deploy` what to put on the Cloudflare Worker. Run `npm run build` first.
 {
   "name": "padosi-bazaar",
+  // Writes link previews into shared pages; see the comment at the top of worker/index.ts.
+  "main": "./worker/index.ts",
   "compatibility_date": "2026-12-17",
   "workers_dev": true,
+  // VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY are set on the Worker in the Cloudflare
+  // dashboard (GO_LIVE_GUIDE.md), so a deploy must not wipe them.
+  "keep_vars": true,
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     // Every address the app knows is drawn in the browser, so unknown paths get index.html.
     "not_found_handling": "single-page-application",
+    // Only the pages people share go through the Worker; everything else is served directly.
+    "run_worker_first": ["/", "/listing/*", "/shop/*"],
   },
 }
