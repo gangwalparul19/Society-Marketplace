@@ -79,7 +79,7 @@ export function SignInPage() {
       </div>
       <div className="space-y-4">
         {preview && (
-          <p className="rounded-2xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-bold">
+          <p className="bg-brand-soft text-brand-ink rounded-2xl px-3 py-2 text-xs font-bold">
             Preview mode: no real Google account is used, and nothing leaves this device.
           </p>
         )}
@@ -88,7 +88,7 @@ export function SignInPage() {
         ) : (
           <>
             <div className="enter">
-              <h1 className="display text-[1.9rem] sm:text-4xl">Sign in to {appConfig.appName}</h1>
+              <h1 className="display text-[1.65rem] sm:text-3xl">Sign in to {appConfig.appName}</h1>
               <p className="text-muted mt-1.5 text-sm">{appConfig.tagline}.</p>
             </div>
             <ul className="space-y-2 text-left">
@@ -113,7 +113,7 @@ export function SignInPage() {
             {status === 'unavailable' ? (
               <div role="alert" className="card space-y-3 p-4">
                 <p className="text-sm font-bold">Sign-in isn't reachable right now. You can keep browsing.</p>
-                <button type="button" className="btn btn-dark w-full cursor-pointer" onClick={retry}>
+                <button type="button" className="btn btn-primary w-full cursor-pointer" onClick={retry}>
                   <RefreshCw className="size-4" aria-hidden="true" />
                   Try again
                 </button>
@@ -145,8 +145,10 @@ export function SignInPage() {
             </Link>
           </>
         )}
-        <AffiliationNote />
-        <Credit />
+        <div className="space-y-4 lg:hidden">
+          <AffiliationNote />
+          <Credit />
+        </div>
       </div>
     </div>
   )

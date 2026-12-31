@@ -32,7 +32,7 @@ export function PostPage() {
           {shop.failed ? (
             <div role="alert" className="card space-y-3 p-4 text-center">
               <p className="text-sm font-bold">Couldn't load your shop.</p>
-              <button type="button" className="btn btn-dark cursor-pointer" onClick={() => void myShop.reload()}>
+              <button type="button" className="btn btn-primary cursor-pointer" onClick={() => void myShop.reload()}>
                 Try again
               </button>
             </div>
@@ -45,20 +45,28 @@ export function PostPage() {
     const mine = shop.data
     if (mine?.status === 'approved') return <Navigate to="/dashboard" replace />
 
+    // Laptops: what happens next on the left, the form or status on the right.
     return (
-      <div className="mx-auto max-w-lg space-y-4 pt-2 md:pt-6">
-        <h1 className="display enter text-[1.9rem] sm:text-4xl">Sell to your neighbours</h1>
-        {mine?.status === 'pending' && <PendingShop shop={mine} preview={preview} />}
-        {mine?.status === 'suspended' && (
-          <p className="card p-4 text-sm font-bold">Your shop has been suspended. Write to us from the Me page.</p>
-        )}
-        {mine?.status === 'rejected' && (
-          <p role="alert" className="card p-4 text-sm font-bold">
-            Your last application was not approved. Check the details and send it again.
-          </p>
-        )}
-        {(!mine || mine.status === 'rejected') && <ShopForm shop={mine} />}
-        {!mine && preview && <DemoShopButton />}
+      <div className="mx-auto max-w-lg space-y-4 pt-2 md:pt-6 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] lg:items-start lg:gap-10 lg:space-y-0 lg:pt-8">
+        <div className="space-y-4 lg:sticky lg:top-24">
+          <h1 className="display enter text-[1.65rem] sm:text-3xl">Sell to your neighbours</h1>
+          <div className="tint-panel enter hidden rounded-2xl p-6 lg:block">
+            <Steps list={steps.slice(1)} />
+          </div>
+        </div>
+        <div className="space-y-4">
+          {mine?.status === 'pending' && <PendingShop shop={mine} preview={preview} />}
+          {mine?.status === 'suspended' && (
+            <p className="card p-4 text-sm font-bold">Your shop has been suspended. Write to us from the Me page.</p>
+          )}
+          {mine?.status === 'rejected' && (
+            <p role="alert" className="card p-4 text-sm font-bold">
+              Your last application was not approved. Check the details and send it again.
+            </p>
+          )}
+          {(!mine || mine.status === 'rejected') && <ShopForm shop={mine} />}
+          {!mine && preview && <DemoShopButton />}
+        </div>
       </div>
     )
   }
@@ -66,16 +74,35 @@ export function PostPage() {
   return <Pitch signUp={status === 'needsProfile'} />
 }
 
+/** The remaining steps, beside the application form on laptops. */
+function Steps({ list }: { list: typeof steps }) {
+  return (
+    <ol className="space-y-4">
+      {list.map(({ icon: Icon, title, text }) => (
+        <li key={title} className="flex items-start gap-3">
+          <span className="logo grid size-10 shrink-0 place-items-center rounded-xl">
+            <Icon className="size-5" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-sm font-bold">{title}</p>
+            <p className="text-muted mt-0.5 text-sm">{text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 function Pitch({ signUp }: { signUp: boolean }) {
   const art = usePauseOffscreen<HTMLDivElement>()
 
   return (
     <div className="space-y-8 pt-2 md:pt-6">
-      <header className="night enter relative overflow-hidden rounded-[1.75rem] p-6 sm:p-10 lg:flex lg:items-center lg:justify-between lg:gap-8">
+      <header className="tint-panel enter relative overflow-hidden rounded-3xl p-6 sm:p-10 lg:flex lg:items-center lg:justify-between lg:gap-8">
         <div>
-          <p className="eyebrow !text-amber-300">Open your shop</p>
-          <h1 className="display mt-2 max-w-md text-[2.2rem] sm:text-5xl">Sell to your neighbours</h1>
-          <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/75">
+          <p className="eyebrow">Open your shop</p>
+          <h1 className="display mt-2 max-w-md text-[1.9rem] sm:text-4xl">Sell to your neighbours</h1>
+          <p className="mt-3 max-w-sm text-muted text-sm leading-relaxed">
             For approved residents. Take orders in the app, and buyers pay you directly.
           </p>
           <Link to={signInPath('/post')} viewTransition className="btn btn-primary mt-5 min-h-13 px-6 text-base">
@@ -93,7 +120,7 @@ function Pitch({ signUp }: { signUp: boolean }) {
       </header>
 
       <section>
-        <h2 className="display mb-3 text-[1.35rem]">What you can sell</h2>
+        <h2 className="display mb-3 text-[1.2rem]">What you can sell</h2>
         <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {categories.map(({ id, label, examples, icon: Icon, photo }, index) => (
             <Reveal as="li" key={id} delay={index * 80}>
@@ -114,7 +141,7 @@ function Pitch({ signUp }: { signUp: boolean }) {
       </section>
 
       <section>
-        <h2 className="display mb-3 text-[1.35rem]">Three steps to your first order</h2>
+        <h2 className="display mb-3 text-[1.2rem]">Three steps to your first order</h2>
         <ol className="grid gap-3 md:grid-cols-3">
           {steps.map(({ icon: Icon, title, text }, index) => (
             <Reveal as="li" key={title} delay={index * 110}>

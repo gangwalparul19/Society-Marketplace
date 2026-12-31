@@ -17,7 +17,7 @@ export const categories: Category[] = [
     label: 'Home food',
     examples: 'Tiffin, biryani, cakes, pickles',
     icon: UtensilsCrossed,
-    tint: 'bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300',
+    tint: 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
     photo: 'biryani',
   },
   {
@@ -41,7 +41,7 @@ export const categories: Category[] = [
     label: 'Second-hand',
     examples: 'Furniture, books, cycles, appliances',
     icon: Recycle,
-    tint: 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
+    tint: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
     photo: 'bicycle',
   },
 ]

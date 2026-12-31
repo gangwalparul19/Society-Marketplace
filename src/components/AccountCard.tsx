@@ -8,7 +8,7 @@ import { useAuth } from './auth-context'
 import { Sheet } from './Sheet'
 import { useToast } from './toast-context'
 
-const card = 'night enter rounded-[1.75rem] p-5'
+const card = 'tint-panel enter rounded-2xl p-5'
 const delay = { '--delay': '60ms' } as CSSProperties
 
 export function AccountCard() {
@@ -19,7 +19,7 @@ export function AccountCard() {
   const close = () => setSheet(null)
 
   if (status === 'loading') {
-    return <div className="skeleton h-36 rounded-[1.75rem]" role="status" aria-label="Loading your account" />
+    return <div className="skeleton h-36 rounded-2xl" role="status" aria-label="Loading your account" />
   }
 
   const save = async (event: FormEvent) => {
@@ -60,8 +60,8 @@ export function AccountCard() {
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-base font-extrabold break-words">{heading}</p>
-          <p className="text-xs break-words text-white/70">{detail}</p>
-          {signedIn && preview && <p className="mt-0.5 text-xs font-bold text-amber-300">Preview account</p>}
+          <p className="text-muted text-xs break-words">{detail}</p>
+          {signedIn && preview && <p className="mt-0.5 text-brand-ink text-xs font-bold">Preview account</p>}
         </div>
       </div>
 
@@ -69,7 +69,7 @@ export function AccountCard() {
         <div className="mt-4 grid grid-cols-2 gap-2">
           <button
             type="button"
-            className="btn btn-light cursor-pointer"
+            className="btn btn-outline cursor-pointer"
             onClick={() => {
               setName(profile.displayName)
               setSheet('name')
@@ -78,17 +78,17 @@ export function AccountCard() {
             <Pencil className="size-4" aria-hidden="true" />
             Edit name
           </button>
-          <button type="button" className="btn cursor-pointer bg-white/15 text-white" onClick={() => setSheet('signOut')}>
+          <button type="button" className="btn btn-outline cursor-pointer" onClick={() => setSheet('signOut')}>
             <LogOut className="size-4" aria-hidden="true" />
             Sign out
           </button>
         </div>
       ) : status === 'unavailable' ? (
-        <button type="button" className="btn btn-light mt-4 w-full cursor-pointer" onClick={retry}>
+        <button type="button" className="btn btn-outline mt-4 w-full cursor-pointer" onClick={retry}>
           Try again
         </button>
       ) : (
-        <Link to={signInPath('/me')} viewTransition className="btn btn-light mt-4 w-full">
+        <Link to={signInPath('/me')} viewTransition className="btn btn-outline mt-4 w-full">
           {status === 'needsProfile' ? 'Finish signing up' : 'Sign in'}
         </Link>
       )}
@@ -115,7 +115,7 @@ export function AccountCard() {
           <button type="button" className="btn btn-outline cursor-pointer" onClick={close}>
             Stay signed in
           </button>
-          <button type="button" className="btn btn-dark cursor-pointer" onClick={leave}>
+          <button type="button" className="btn btn-primary cursor-pointer" onClick={leave}>
             Yes, sign out
           </button>
         </div>

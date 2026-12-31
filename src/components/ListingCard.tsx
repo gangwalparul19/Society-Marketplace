@@ -37,7 +37,7 @@ export function ListingCard({ listing, now, showSeller = true }: { listing: List
           </span>
         )}
         {open && listing.quantityLeft !== undefined && (
-          <span className="absolute top-2 right-2 flex items-center gap-1 rounded-lg bg-red-600 px-2 py-1 text-[10.5px] leading-none font-extrabold text-white shadow-sm">
+          <span className="absolute top-2 right-2 flex items-center gap-1 rounded-lg bg-rose-600 px-2 py-1 text-[10.5px] leading-none font-extrabold text-white shadow-sm">
             <Flame className="size-3" aria-hidden="true" />
             {listing.quantityLeft} left
           </span>
@@ -81,7 +81,7 @@ export function ListingCard({ listing, now, showSeller = true }: { listing: List
   )
 }
 
-const gridClass = 'grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4'
+const gridClass = 'grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5'
 
 export function ListingGrid({ listings, now }: { listings: Listing[]; now: Date }) {
   return (

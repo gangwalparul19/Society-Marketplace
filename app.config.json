@@ -22,11 +22,11 @@
     "email": "support.weblithic@gmail.com"
   },
   "theme": {
-    "primary": "#ff6a1f",
+    "primary": "#6e4ee8",
     "onPrimary": "#ffffff",
-    "accent": "#e23d12",
-    "backgroundLight": "#f8f6f3",
-    "backgroundDark": "#0f0c0a"
+    "accent": "#4c2fbf",
+    "backgroundLight": "#f7f7fb",
+    "backgroundDark": "#100f17"
   },
   "limits": {
     "dailyNumberReveals": 30,

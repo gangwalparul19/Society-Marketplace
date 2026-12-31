@@ -11,7 +11,7 @@ const publicDir = fileURLToPath(new URL('../public/', import.meta.url))
 // Five awning stripes, each with a scalloped edge. Everything stays inside the maskable safe zone.
 const awning = [0, 1, 2, 3, 4]
   .map((i) => {
-    const color = i % 2 === 0 ? '#ffffff' : '#ffe0c2'
+    const color = i % 2 === 0 ? '#ffffff' : '#ded5ff'
     const top = 150 + i * 42.4
     const bottom = 106 + i * 60
     return `<path d="M${top} 128h42.4L${bottom + 60} 216a30 30 0 0 1-60 0Z" fill="${color}"/>`

@@ -40,14 +40,14 @@ export function OrdersPage() {
   }
 
   return (
-    <div className="mx-auto max-w-lg space-y-4 pt-2 md:pt-6">
-      <h1 className="display enter text-[1.9rem] sm:text-4xl">My orders</h1>
+    <div className="mx-auto max-w-lg space-y-4 pt-2 md:pt-6 lg:max-w-5xl lg:space-y-5 lg:pt-8">
+      <h1 className="display enter text-[1.65rem] sm:text-3xl">My orders</h1>
 
       {orders.data === undefined || !loaded ? (
         orders.failed ? (
           <div role="alert" className="card space-y-3 p-4 text-center">
             <p className="text-sm font-bold">Couldn't load your orders.</p>
-            <button type="button" className="btn btn-dark cursor-pointer" onClick={() => void myOrders.reload()}>
+            <button type="button" className="btn btn-primary cursor-pointer" onClick={() => void myOrders.reload()}>
               Try again
             </button>
           </div>
@@ -61,7 +61,7 @@ export function OrdersPage() {
           </Link>
         </EmptyState>
       ) : (
-        <ul className="space-y-3" aria-label="Orders">
+        <ul className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0" aria-label="Orders">
           {orders.data.map((order) => {
             const seller = sellerById(order.sellerId)
             return (
@@ -97,7 +97,7 @@ export function OrdersPage() {
           <button type="button" className="btn btn-outline cursor-pointer" onClick={() => setCancelling(null)}>
             Keep it
           </button>
-          <button type="button" className="btn btn-dark cursor-pointer" onClick={cancel}>
+          <button type="button" className="btn btn-primary cursor-pointer" onClick={cancel}>
             Yes, cancel
           </button>
         </div>

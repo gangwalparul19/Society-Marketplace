@@ -39,7 +39,7 @@ export function Choice<T extends string>({
             type="button"
             aria-pressed={value === option.value}
             onClick={() => onChange(option.value)}
-            className={`btn cursor-pointer px-3.5 ${value === option.value ? 'btn-dark' : 'btn-outline'}`}
+            className={`btn cursor-pointer px-3.5 ${value === option.value ? 'btn-selected' : 'btn-outline'}`}
           >
             {option.label}
           </button>

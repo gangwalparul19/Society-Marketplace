@@ -92,35 +92,56 @@ const privacy: Part[] = [
   },
 ]
 
+const anchor = (heading: string) => heading.toLowerCase().replaceAll(' ', '-')
+
 function LegalPage({ title, parts }: { title: string; parts: Part[] }) {
   useDocumentTitle(title)
 
   return (
-    <article className="mx-auto max-w-2xl space-y-4 pt-2 md:pt-6">
-      <header className="enter">
-        <h1 className="display text-[1.9rem] sm:text-4xl">{title}</h1>
-        <p className="text-muted mt-1 text-sm">Draft, to be reviewed before public launch. Operator: {developer.name}.</p>
-      </header>
-      {parts.map(({ heading, points }) => (
-        <section key={heading} className="card p-4">
-          <h2 className="mb-2 text-base font-extrabold">{heading}</h2>
-          <ul className="text-muted list-disc space-y-1.5 pl-5 text-sm leading-relaxed">
-            {points.map((point) => (
-              <li key={point}>{point}</li>
-            ))}
-          </ul>
-        </section>
-      ))}
-      <p className="text-muted text-sm">
-        Questions:{' '}
-        <a href={`mailto:${support.email}`} className="text-brand-ink font-bold break-all underline underline-offset-2">
-          {support.email}
-        </a>
-      </p>
-      <Link to="/" viewTransition className="btn btn-outline w-full">
-        Back to listings
-      </Link>
-    </article>
+    <div className="mx-auto max-w-2xl pt-2 md:pt-6 lg:grid lg:max-w-5xl lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-10 lg:pt-8">
+      <nav aria-label="On this page" className="sticky top-24 hidden lg:block">
+        <p className="eyebrow mb-2 px-3">On this page</p>
+        <ul>
+          {parts.map(({ heading }) => (
+            <li key={heading}>
+              <Link
+                to={`#${anchor(heading)}`}
+                replace
+                className="text-muted hover:text-brand-ink hover:bg-raised block rounded-lg px-3 py-2 text-sm transition-colors"
+              >
+                {heading}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <article className="min-w-0 space-y-4">
+        <header className="enter">
+          <h1 className="display text-[1.65rem] sm:text-3xl">{title}</h1>
+          <p className="text-muted mt-1 text-sm">Draft, to be reviewed before public launch. Operator: {developer.name}.</p>
+        </header>
+        {parts.map(({ heading, points }) => (
+          <section key={heading} id={anchor(heading)} className="card scroll-mt-24 p-4 lg:p-6">
+            <h2 className="mb-2 text-base font-bold">{heading}</h2>
+            <ul className="text-muted list-disc space-y-1.5 pl-5 text-sm leading-relaxed">
+              {points.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        <p className="text-muted text-sm">
+          Questions:{' '}
+          <a href={`mailto:${support.email}`} className="text-brand-ink font-bold break-all underline underline-offset-2">
+            {support.email}
+          </a>
+        </p>
+        <Link to="/" viewTransition className="btn btn-outline w-full lg:w-auto">
+          Back to listings
+        </Link>
+      </article>
+    </div>
   )
 }
 

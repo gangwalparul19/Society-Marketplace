@@ -169,7 +169,7 @@ function StoryViewer({ stories, start, onClose }: { stories: Story[]; start: num
 
         <div key={item.id} className="enter space-y-3 px-4">
           {item.closesAt && (
-            <p className="flex items-center gap-2 text-xs font-bold text-amber-300">
+            <p className="flex items-center gap-2 text-xs font-bold text-violet-300">
               <span className="live-dot" />
               <Countdown closesAt={item.closesAt} prefix="Order closes in" />
             </p>

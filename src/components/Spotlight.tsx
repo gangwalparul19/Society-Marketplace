@@ -67,7 +67,7 @@ export function Spotlight({ listings }: { listings: Listing[] }) {
                   <Countdown closesAt={listing.closesAt!} prefix="Closes in" />
                 </span>
                 {listing.quantityLeft !== undefined && (
-                  <span className="absolute top-3 right-3 flex items-center gap-1 rounded-xl bg-red-600 px-2.5 py-2 text-xs leading-none font-extrabold shadow-lg">
+                  <span className="absolute top-3 right-3 flex items-center gap-1 rounded-xl bg-rose-600 px-2.5 py-2 text-xs leading-none font-extrabold shadow-lg">
                     <Flame className="size-3.5" aria-hidden="true" />
                     Only {listing.quantityLeft} left
                   </span>

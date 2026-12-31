@@ -14,7 +14,7 @@ export function FollowButton({ seller }: { seller: Seller }) {
   return (
     <button
       type="button"
-      className={`btn shrink-0 overflow-visible px-3.5 ${following ? 'btn-soft' : 'btn-dark'}`}
+      className={`btn shrink-0 overflow-visible px-3.5 ${following ? 'btn-outline' : 'btn-soft'}`}
       aria-pressed={following}
       aria-label={`Follow ${seller.shopName}`}
       onClick={() => {

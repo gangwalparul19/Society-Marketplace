@@ -43,8 +43,8 @@ export function AdminPage() {
   }
 
   return (
-    <div className="mx-auto max-w-lg space-y-4 pt-2 md:pt-6">
-      <h1 className="display enter text-[1.9rem] sm:text-4xl">Approve sellers</h1>
+    <div className="mx-auto max-w-lg space-y-4 pt-2 md:pt-6 lg:max-w-5xl lg:pt-8">
+      <h1 className="display enter text-[1.65rem] sm:text-3xl">Approve sellers</h1>
       <p className="text-muted text-sm">
         Before approving, check that the code arrived from the number shown, and that the person lives in the society.
         {preview && ' In this preview you are the admin.'}
@@ -55,7 +55,7 @@ export function AdminPage() {
       ) : waiting.data.length === 0 ? (
         <EmptyState icon={BadgeCheck} title="No one is waiting" text="New applications show up here." />
       ) : (
-        <ul className="space-y-3">
+        <ul className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
           {waiting.data.map((shop) => (
             <li key={shop.id} className="card enter p-4">
               <h2 className="display text-lg">{shop.shopName}</h2>
@@ -92,7 +92,7 @@ export function AdminPage() {
           <button type="button" className="btn btn-outline cursor-pointer" onClick={() => setRejecting(null)}>
             Go back
           </button>
-          <button type="button" className="btn btn-dark cursor-pointer" onClick={() => decide(rejecting!, false)}>
+          <button type="button" className="btn btn-primary cursor-pointer" onClick={() => decide(rejecting!, false)}>
             Yes, reject
           </button>
         </div>

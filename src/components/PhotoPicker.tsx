@@ -49,7 +49,7 @@ export function PhotoPicker({
       <legend className="mb-1.5 text-sm font-extrabold">
         Photos <span className="text-muted font-semibold">({photos.length} of {MAX_PHOTOS})</span>
       </legend>
-      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-3">
         {photos.map((photo, index) => {
           const src = photo.kind === 'saved' ? photo.image.thumb : photo.url
           return (

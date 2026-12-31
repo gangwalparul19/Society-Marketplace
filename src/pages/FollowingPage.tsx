@@ -56,7 +56,7 @@ export function FollowingPage() {
   return (
     <div className="space-y-6 pt-2 md:pt-6">
       <header className="enter">
-        <h1 className="display text-[1.9rem] sm:text-4xl">Following</h1>
+        <h1 className="display text-[1.65rem] sm:text-3xl">Following</h1>
         <p className="text-muted mt-1 text-sm">Their posts in one place. Alerts for new posts come in a later step.</p>
       </header>
 
@@ -72,7 +72,7 @@ export function FollowingPage() {
         <>
           {rows(followed)}
           <section>
-            <h2 className="display mb-3 text-[1.35rem]">Their listings</h2>
+            <h2 className="display mb-3 text-[1.2rem]">Their listings</h2>
             {theirListings ? <ListingGrid listings={theirListings} now={now} /> : <ListingGridSkeleton />}
           </section>
         </>
@@ -80,7 +80,7 @@ export function FollowingPage() {
 
       {others.length > 0 && (
         <section>
-          <h2 className="display mb-3 text-[1.35rem]">Sellers to follow</h2>
+          <h2 className="display mb-3 text-[1.2rem]">Sellers to follow</h2>
           {rows(others)}
         </section>
       )}

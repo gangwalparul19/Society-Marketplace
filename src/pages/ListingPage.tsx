@@ -237,7 +237,7 @@ function ListingDetail({ listing, more }: { listing: Listing; more: Listing[] })
             {listing.condition && <p className={`bg-raised ${chip}`}>{listing.condition}</p>}
             {listing.soldOut && <p className={`bg-ink text-page ${chip}`}>Sold out</p>}
           </div>
-          <h1 className="display mt-3 text-[2rem] break-words sm:text-4xl">{listing.title}</h1>
+          <h1 className="display mt-3 text-[1.65rem] break-words sm:text-3xl">{listing.title}</h1>
           <p className="mt-2 flex items-baseline gap-2">
             <span className="text-3xl font-extrabold tracking-tight">{formatPrice(listing)}</span>
             {listing.unit && <span className="text-muted text-sm font-semibold">{listing.unit}</span>}
@@ -246,10 +246,10 @@ function ListingDetail({ listing, more }: { listing: Listing; more: Listing[] })
         </div>
 
         {open && (listing.closesAt || listing.quantityLeft !== undefined) && (
-          <div className="night enter flex items-center justify-between gap-3 rounded-2xl p-4" style={delay(100)}>
+          <div className="tint-panel enter flex items-center justify-between gap-3 rounded-2xl p-4" style={delay(100)}>
             {listing.closesAt && (
               <div>
-                <p className="flex items-center gap-2 text-[11px] font-bold tracking-widest text-white/65 uppercase">
+                <p className="flex items-center gap-2 text-[11px] font-bold tracking-widest uppercase opacity-70">
                   <span className="live-dot" />
                   Time left to order
                 </p>
@@ -257,7 +257,7 @@ function ListingDetail({ listing, more }: { listing: Listing; more: Listing[] })
               </div>
             )}
             {listing.quantityLeft !== undefined && (
-              <p className="flex shrink-0 items-center gap-1.5 rounded-xl bg-red-600 px-3 py-2 text-sm font-extrabold">
+              <p className="flex shrink-0 items-center gap-1.5 rounded-xl bg-rose-600 px-3 py-2 text-white text-sm font-extrabold">
                 <Flame className="size-4" aria-hidden="true" />
                 {listing.quantityLeft} left
               </p>

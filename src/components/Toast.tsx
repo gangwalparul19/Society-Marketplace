@@ -57,7 +57,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={show}>
       {children}
-      <div role="status" className={`${layer} bottom-[calc(6.25rem+env(safe-area-inset-bottom))] md:bottom-6`}>
+      <div role="status" className={`${layer} bottom-[calc(6.25rem+env(safe-area-inset-bottom))] lg:bottom-6`}>
         {!dialog && bubble}
       </div>
       {/* At the top, so it does not cover the sheet it is talking about. */}

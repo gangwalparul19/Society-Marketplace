@@ -14,6 +14,7 @@ screenshots/
 !.env.example
 *.keystore
 *.jks
+.envexample
 
 # local backups
 backups/

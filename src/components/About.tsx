@@ -19,7 +19,7 @@ export function Credit() {
 /** For pages reached from a shared link, so made-up sellers are not taken for real ones. */
 export function SampleNotice() {
   return (
-    <p className="rounded-2xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-center text-xs font-bold">
+    <p className="bg-brand-soft text-brand-ink rounded-2xl px-3 py-2 text-center text-xs font-bold">
       Preview with sample listings. These sellers and prices are made up.
     </p>
   )

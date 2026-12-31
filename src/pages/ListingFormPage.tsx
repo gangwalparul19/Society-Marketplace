@@ -114,95 +114,104 @@ function ListingForm({ shop, existing }: { shop: Shop; existing?: Listing }) {
   }
 
   return (
-    <div className="mx-auto max-w-lg space-y-4 pt-2 md:pt-6">
-      <h1 className="display enter text-[1.9rem] sm:text-4xl">{existing ? 'Edit listing' : 'New listing'}</h1>
-      <form onSubmit={save} noValidate className="card enter space-y-4 p-4 sm:p-6">
-        <PhotoPicker photos={photos} onChange={setPhotos} />
-        <Choice
-          label="What is it?"
-          value={type}
-          onChange={setType}
-          options={categories.map((category) => ({ value: category.id, label: category.label }))}
-        />
-        <Field label="Name" maxLength={80} placeholder="Veg thali lunch" value={title} onChange={(event) => setTitle(event.target.value)} />
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-extrabold">Description</span>
-          <textarea rows={3} maxLength={500} value={description} onChange={(event) => setDescription(event.target.value)} className={`${inputClass} py-3`} />
-        </label>
-
-        {type === 'food' && (
+    <div className="mx-auto max-w-lg space-y-4 pt-2 md:pt-6 lg:max-w-5xl lg:space-y-5 lg:pt-8">
+      <h1 className="display enter text-[1.65rem] sm:text-3xl">{existing ? 'Edit listing' : 'New listing'}</h1>
+      {/* Laptops: photos stay in view on the left while the details are filled in on the right. */}
+      <form
+        onSubmit={save}
+        noValidate
+        className="card enter space-y-4 p-4 sm:p-6 lg:grid lg:grid-cols-[21rem_minmax(0,1fr)] lg:items-start lg:gap-8 lg:space-y-0 lg:p-8"
+      >
+        <div className="lg:sticky lg:top-24">
+          <PhotoPicker photos={photos} onChange={setPhotos} />
+        </div>
+        <div className="space-y-4">
           <Choice
-            label="Veg or not"
-            value={diet}
-            onChange={setDiet}
-            options={(['veg', 'egg', 'nonveg'] as const).map((value) => ({
-              value,
-              label: (
-                <>
-                  <DietMark diet={value} decorative />
-                  {dietLabels[value]}
-                </>
-              ),
-            }))}
+            label="What is it?"
+            value={type}
+            onChange={setType}
+            options={categories.map((category) => ({ value: category.id, label: category.label }))}
           />
-        )}
+          <Field label="Name" maxLength={80} placeholder="Veg thali lunch" value={title} onChange={(event) => setTitle(event.target.value)} />
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-extrabold">Description</span>
+            <textarea rows={3} maxLength={500} value={description} onChange={(event) => setDescription(event.target.value)} className={`${inputClass} py-3`} />
+          </label>
 
-        <Choice
-          label="Price"
-          value={priceKind}
-          onChange={setPriceKind}
-          options={[
-            { value: 'fixed', label: 'Fixed' },
-            { value: 'from', label: 'Starts from' },
-            { value: 'ask', label: 'Ask me' },
-          ]}
-        />
-        {priceKind !== 'ask' && (
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Rupees" inputMode="numeric" value={price} onChange={(event) => setPrice(event.target.value)} />
-            <Field label="For (optional)" maxLength={30} placeholder={units[type]} value={unit} onChange={(event) => setUnit(event.target.value)} />
-          </div>
-        )}
-        {goods && priceKind !== 'fixed' && (
-          <p className="text-muted text-xs">Buyers order in the app only when the price is fixed. Others message you.</p>
-        )}
+          {type === 'food' && (
+            <Choice
+              label="Veg or not"
+              value={diet}
+              onChange={setDiet}
+              options={(['veg', 'egg', 'nonveg'] as const).map((value) => ({
+                value,
+                label: (
+                  <>
+                    <DietMark diet={value} decorative />
+                    {dietLabels[value]}
+                  </>
+                ),
+              }))}
+            />
+          )}
 
-        {goods && (
           <Choice
-            label="How do buyers get it?"
-            value={handover}
-            onChange={setHandover}
-            options={(['pickup', 'delivery', 'both'] as const).map((value) => ({ value, label: handoverLabels[value] }))}
+            label="Price"
+            value={priceKind}
+            onChange={setPriceKind}
+            options={[
+              { value: 'fixed', label: 'Fixed' },
+              { value: 'from', label: 'Starts from' },
+              { value: 'ask', label: 'Ask me' },
+            ]}
           />
-        )}
-        {type === 'secondhand' && (
-          <Field label="Condition" maxLength={40} placeholder="Used for 1 year" value={condition} onChange={(event) => setCondition(event.target.value)} />
-        )}
-        {goods && (
-          <Field
-            label="How many do you have? (optional)"
-            inputMode="numeric"
-            hint={type === 'secondhand' ? 'Left empty, this counts as one.' : 'Left empty, there is no limit.'}
-            value={quantity}
-            onChange={(event) => setQuantity(event.target.value)}
-          />
-        )}
-        {timed && (
-          <Field
-            label="Stop taking orders at (optional)"
-            type="datetime-local"
-            value={closesAt}
-            onChange={(event) => setClosesAt(event.target.value)}
-          />
-        )}
+          {priceKind !== 'ask' && (
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Rupees" inputMode="numeric" value={price} onChange={(event) => setPrice(event.target.value)} />
+              <Field label="For (optional)" maxLength={30} placeholder={units[type]} value={unit} onChange={(event) => setUnit(event.target.value)} />
+            </div>
+          )}
+          {goods && priceKind !== 'fixed' && (
+            <p className="text-muted text-xs">Buyers order in the app only when the price is fixed. Others message you.</p>
+          )}
 
-        <FormError>{error}</FormError>
-        <button type="submit" className="btn btn-primary min-h-13 w-full cursor-pointer text-base" disabled={busy}>
-          {busy ? 'Saving…' : existing ? 'Save changes' : 'Post listing'}
-        </button>
-        <Link to="/dashboard" viewTransition className="btn btn-outline w-full">
-          Cancel
-        </Link>
+          {goods && (
+            <Choice
+              label="How do buyers get it?"
+              value={handover}
+              onChange={setHandover}
+              options={(['pickup', 'delivery', 'both'] as const).map((value) => ({ value, label: handoverLabels[value] }))}
+            />
+          )}
+          {type === 'secondhand' && (
+            <Field label="Condition" maxLength={40} placeholder="Used for 1 year" value={condition} onChange={(event) => setCondition(event.target.value)} />
+          )}
+          {goods && (
+            <Field
+              label="How many do you have? (optional)"
+              inputMode="numeric"
+              hint={type === 'secondhand' ? 'Left empty, this counts as one.' : 'Left empty, there is no limit.'}
+              value={quantity}
+              onChange={(event) => setQuantity(event.target.value)}
+            />
+          )}
+          {timed && (
+            <Field
+              label="Stop taking orders at (optional)"
+              type="datetime-local"
+              value={closesAt}
+              onChange={(event) => setClosesAt(event.target.value)}
+            />
+          )}
+
+          <FormError>{error}</FormError>
+          <button type="submit" className="btn btn-primary min-h-13 w-full cursor-pointer text-base" disabled={busy}>
+            {busy ? 'Saving…' : existing ? 'Save changes' : 'Post listing'}
+          </button>
+          <Link to="/dashboard" viewTransition className="btn btn-outline w-full">
+            Cancel
+          </Link>
+        </div>
       </form>
     </div>
   )

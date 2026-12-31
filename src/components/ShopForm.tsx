@@ -122,7 +122,7 @@ export function DemoShopButton() {
         <span className="block font-extrabold">Just looking around?</span>
         <span className="text-muted">Open a demo shop with made-up orders and see the dashboard.</span>
       </p>
-      <button type="button" className="btn btn-dark w-full cursor-pointer sm:w-auto" disabled={busy} onClick={open}>
+      <button type="button" className="btn btn-soft w-full cursor-pointer sm:w-auto" disabled={busy} onClick={open}>
         <Store className="size-4" aria-hidden="true" />
         {busy ? 'Opening…' : 'Try a demo shop'}
       </button>

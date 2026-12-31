@@ -144,7 +144,7 @@ function OrderCard({ order, onDecline }: { order: Order; onDecline: () => void }
         )}
         {order.status === 'accepted' && (
           <>
-            <button type="button" className="btn btn-dark flex-1 cursor-pointer" disabled={busy} onClick={() => act('complete')}>
+            <button type="button" className="btn btn-primary flex-1 cursor-pointer" disabled={busy} onClick={() => act('complete')}>
               <PackageCheck className="size-4" aria-hidden="true" />
               Mark done
             </button>
@@ -290,7 +290,7 @@ function Dashboard({ shop }: { shop: Shop }) {
       type="button"
       aria-pressed={tab === id}
       onClick={() => setTab(id)}
-      className={`btn flex-1 cursor-pointer ${tab === id ? 'btn-dark' : ''}`}
+      className={`btn flex-1 cursor-pointer ${tab === id ? 'bg-surface shadow-[var(--shadow-md)]' : 'text-muted'}`}
     >
       {label}
     </button>
@@ -298,19 +298,19 @@ function Dashboard({ shop }: { shop: Shop }) {
 
   return (
     <div className="space-y-5 pt-2 md:pt-6">
-      <header className="night enter rounded-[1.75rem] p-5 sm:p-7">
-        <p className="eyebrow !text-amber-300">Your shop</p>
-        <h1 className="display mt-1 text-[1.9rem] sm:text-4xl">{shop.shopName}</h1>
-        <p className="mt-1 text-sm text-white/75">
+      <header className="tint-panel enter rounded-3xl p-5 sm:p-7">
+        <p className="eyebrow">Your shop</p>
+        <h1 className="display mt-1 text-[1.65rem] sm:text-3xl">{shop.shopName}</h1>
+        <p className="text-muted mt-1 text-sm">
           {waiting === 0 ? 'No orders waiting for you.' : `${waiting} ${waiting === 1 ? 'order is' : 'orders are'} waiting for your answer.`}
         </p>
-        {shop.sample && <p className="mt-1 text-xs font-bold text-amber-300">Demo shop: these orders are made up.</p>}
+        {shop.sample && <p className="text-brand-ink mt-1 text-xs font-bold">Demo shop: these orders are made up.</p>}
         <div className="mt-4 grid grid-cols-2 gap-2 sm:flex">
           <Link to="/post/new" viewTransition className="btn btn-primary">
             <Plus className="size-4" aria-hidden="true" />
             New listing
           </Link>
-          <Link to={`/shop/${shop.id}`} viewTransition className="btn bg-white/15 text-white">
+          <Link to={`/shop/${shop.id}`} viewTransition className="btn btn-outline">
             <Eye className="size-4" aria-hidden="true" />
             View shop
           </Link>
@@ -320,7 +320,7 @@ function Dashboard({ shop }: { shop: Shop }) {
       {orders.failed && (
         <div role="alert" className="card flex items-center justify-between gap-3 p-3.5">
           <p className="text-sm font-bold">Couldn't load your orders.</p>
-          <button type="button" className="btn btn-dark cursor-pointer" onClick={() => void shopOrders.reload()}>
+          <button type="button" className="btn btn-primary cursor-pointer" onClick={() => void shopOrders.reload()}>
             Try again
           </button>
         </div>
@@ -373,7 +373,7 @@ function Dashboard({ shop }: { shop: Shop }) {
                           type="button"
                           aria-pressed={filter === item.id}
                           onClick={() => setChosen(item.id)}
-                          className={`btn cursor-pointer px-3.5 text-[13px] ${filter === item.id ? 'btn-dark' : 'btn-outline'}`}
+                          className={`btn cursor-pointer px-3.5 text-[13px] ${filter === item.id ? 'btn-selected' : 'btn-outline'}`}
                         >
                           {item.label}
                         </button>
@@ -428,7 +428,7 @@ function Dashboard({ shop }: { shop: Shop }) {
           <button type="button" className="btn btn-outline cursor-pointer" onClick={() => setConfirm(null)}>
             Keep it
           </button>
-          <button type="button" className="btn btn-dark cursor-pointer" onClick={carryOut}>
+          <button type="button" className="btn btn-primary cursor-pointer" onClick={carryOut}>
             {confirm && 'listing' in confirm ? 'Yes, delete' : 'Yes, decline'}
           </button>
         </div>

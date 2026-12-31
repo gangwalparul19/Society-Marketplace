@@ -1,12 +1,12 @@
 import type { Seller } from '../data/types'
 
 const gradients = [
-  'from-orange-500 to-red-700',
-  'from-amber-500 to-orange-700',
-  'from-rose-500 to-pink-800',
-  'from-sky-600 to-blue-900',
-  'from-violet-600 to-indigo-900',
-  'from-emerald-600 to-teal-900',
+  'from-fuchsia-500 to-purple-700',
+  'from-indigo-400 to-indigo-700',
+  'from-rose-400 to-pink-700',
+  'from-sky-500 to-blue-700',
+  'from-violet-500 to-violet-800',
+  'from-emerald-500 to-teal-700',
 ]
 
 const sizes = {

@@ -66,7 +66,7 @@ function Shop({ seller, listings }: { seller: Seller; listings: Listing[] }) {
         <div className="flex min-w-0 flex-1 items-center gap-4">
           <SellerAvatar seller={seller} size="lg" />
           <div className="min-w-0">
-            <h1 className="display text-[1.6rem] break-words sm:text-4xl">{seller.shopName}</h1>
+            <h1 className="display text-[1.5rem] break-words sm:text-3xl">{seller.shopName}</h1>
             <p className="text-brand-ink mt-1 text-xs font-extrabold">{seller.tower}</p>
             <p className="text-muted mt-1 text-sm break-words">{seller.about}</p>
           </div>
@@ -81,7 +81,7 @@ function Shop({ seller, listings }: { seller: Seller; listings: Listing[] }) {
       </header>
 
       <section className="enter" style={{ '--delay': '80ms' } as CSSProperties}>
-        <h2 className="display mb-3 text-[1.35rem]">From this shop</h2>
+        <h2 className="display mb-3 text-[1.2rem]">From this shop</h2>
         {theirs.length > 0 ? (
           <ListingGrid listings={theirs} now={now} />
         ) : (
