@@ -128,3 +128,31 @@ export interface NewOrder {
   phone: string
   note: string
 }
+
+export type NotificationKind = 'new_post' | 'my_order' | 'shop_order' | 'shop_status' | 'application'
+
+/** One thing a person has been told. Not the browser's `Notification`. */
+export interface AppNotification {
+  id: number
+  kind: NotificationKind
+  title: string
+  body: string
+  /** The page it is about. */
+  link: string
+  /** ISO time. */
+  createdAt: string
+  read: boolean
+}
+
+/** What a person wants to be told. News about their own shop application always arrives. */
+export interface NotificationPreferences {
+  newPosts: boolean
+  myOrders: boolean
+  shopOrders: boolean
+}
+
+/** What the server says has changed: the latest notification's id and how many are unread. */
+export interface NotificationSignal {
+  latest: number
+  unread: number
+}

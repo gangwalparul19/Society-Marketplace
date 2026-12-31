@@ -6,6 +6,7 @@ import { createClient } from '@supabase/supabase-js'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { createSupabaseMarket } from '../../src/data/supabaseMarket'
 import { createSupabaseBackend } from '../../src/lib/auth/supabaseBackend'
+import { stream } from '../../supabase/functions/notifications/index'
 import { createDatabase, projects } from './supabase'
 
 interface Sent {
@@ -52,17 +53,17 @@ function reply(path: string, single: boolean): unknown {
   return []
 }
 
+const record: typeof fetch = async (input, init) => {
+  const url = new URL(input instanceof Request ? input.url : String(input))
+  const method = init?.method ?? 'GET'
+  sent.push({ method, url, body: typeof init?.body === 'string' ? JSON.parse(init.body) : null })
+  const single = new Headers(init?.headers).get('accept')?.includes('pgrst.object') ?? false
+  return new Response(JSON.stringify(reply(url.pathname, single)), { headers: { 'content-type': 'application/json' } })
+}
+
 const client = createClient('https://project.test', 'sb_publishable_test', {
   auth: { persistSession: false, autoRefreshToken: false },
-  global: {
-    fetch: async (input, init) => {
-      const url = new URL(input instanceof Request ? input.url : String(input))
-      const method = init?.method ?? 'GET'
-      sent.push({ method, url, body: typeof init?.body === 'string' ? JSON.parse(init.body) : null })
-      const single = new Headers(init?.headers).get('accept')?.includes('pgrst.object') ?? false
-      return new Response(JSON.stringify(reply(url.pathname, single)), { headers: { 'content-type': 'application/json' } })
-    },
-  },
+  global: { fetch: record },
 })
 
 vi.mock('../../src/lib/supabaseClient', () => ({ supabaseClient: () => client }))
@@ -88,6 +89,18 @@ async function exercise() {
   await market.enquiries(7)
   await market.applications()
   await market.decide('S', true)
+  await market.follows()
+  await market.follow(['00000000-0000-4000-8000-0000000000b1'])
+  await market.unfollow('00000000-0000-4000-8000-0000000000b1')
+  await market.notifications()
+  await market.markNotificationsRead(5)
+  await market.notificationPreferences()
+  await market.saveNotificationPreferences({ newPosts: true, myOrders: true, shopOrders: false })
+  // The Edge Function reads the database too.
+  const asked = new Request('https://project.test/functions/v1/notifications', {
+    headers: { authorization: 'Bearer t', apikey: 'k' },
+  })
+  await (await stream(asked, { url: 'https://project.test', lifetimeMs: 0, fetch: record })).text()
 
   const auth = createSupabaseBackend('https://project.test', 'sb_publishable_test')
   await auth.loadProfile('U')
@@ -124,9 +137,11 @@ describe.each(projects)('the app’s Supabase requests on %s', (_project, defaul
       'apply_for_shop',
       'decide_shop',
       'enquiry_count',
+      'follow_shops',
       'my_shop',
       'place_order',
       'reveal_number',
+      'set_notification_preferences',
       'shop_applications',
       'update_order',
     ])

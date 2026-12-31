@@ -19,7 +19,7 @@ export default defineConfig({
       reuseExistingServer: false,
       timeout: 180_000,
       // Browser tests use the preview sign-in, whatever is in .env.local.
-      env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_PUBLISHABLE_KEY: '' },
+      env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_PUBLISHABLE_KEY: '', VITE_VAPID_PUBLIC_KEY: '' },
     },
     {
       // A second build pointed at a made-up Supabase project, for e2e/supabase.spec.ts.
@@ -28,7 +28,12 @@ export default defineConfig({
       url: 'http://localhost:4175',
       reuseExistingServer: false,
       timeout: 180_000,
-      env: { VITE_SUPABASE_URL: 'https://project.test', VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test' },
+      env: {
+        VITE_SUPABASE_URL: 'https://project.test',
+        VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test',
+        // Phone notifications need a real push service; tests/push*.ts cover them.
+        VITE_VAPID_PUBLIC_KEY: '',
+      },
     },
   ],
 })

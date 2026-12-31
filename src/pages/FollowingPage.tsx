@@ -1,5 +1,6 @@
 import { Heart } from 'lucide-react'
 import { Link } from 'react-router'
+import { useAuth } from '../components/auth-context'
 import { EmptyState } from '../components/EmptyState'
 import { ListingGrid, ListingGridSkeleton } from '../components/ListingCard'
 import { Photo } from '../components/Photo'
@@ -14,6 +15,7 @@ import { markPhoto } from '../lib/transition'
 
 export function FollowingPage() {
   useDocumentTitle('Following')
+  const signedIn = useAuth().status === 'signedIn'
   const follows = useFollows()
   const { listings, sellers } = useCatalogue()
   const now = useNow(listings)
@@ -57,7 +59,9 @@ export function FollowingPage() {
     <div className="space-y-6 pt-2 md:pt-6">
       <header className="enter">
         <h1 className="display text-[1.65rem] sm:text-3xl">Following</h1>
-        <p className="text-muted mt-1 text-sm">Their posts in one place. Alerts for new posts come in a later step.</p>
+        <p className="text-muted mt-1 text-sm">
+          Their posts in one place. {signedIn ? 'You are told when they post something new.' : 'Sign in to be told of new ones.'}
+        </p>
       </header>
 
       {follows.length > 0 && !listings ? (

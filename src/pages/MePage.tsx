@@ -1,4 +1,5 @@
 import {
+  Bell,
   ChevronRight,
   FileText,
   Heart,
@@ -117,6 +118,11 @@ export function MePage() {
           <Link to="/following" viewTransition className={tile}>
             <RowContent icon={Heart} title="Following" detail={follows.length === 1 ? '1 shop' : `${follows.length} shops`} />
           </Link>
+          {signedIn && (
+            <Link to="/notifications" viewTransition className={tile}>
+              <RowContent icon={Bell} title="Notifications" detail="What has happened, and what to tell you" />
+            </Link>
+          )}
           {signedIn && (
             <Link to="/orders" viewTransition className={tile}>
               <RowContent icon={ShoppingBag} title="My orders" detail="What you have ordered from neighbours" />

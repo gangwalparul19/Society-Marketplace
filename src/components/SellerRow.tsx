@@ -2,13 +2,15 @@ import { Check, Plus } from 'lucide-react'
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { Seller } from '../data/types'
-import { toggleFollow, useFollows } from '../lib/follows'
+import { saveFollow, toggleFollow, useFollows } from '../lib/follows'
+import { useAuth } from './auth-context'
 import { SellerAvatar } from './SellerAvatar'
 import { useToast } from './toast-context'
 
 export function FollowButton({ seller }: { seller: Seller }) {
   const following = useFollows().includes(seller.id)
   const toast = useToast()
+  const signedIn = useAuth().status === 'signedIn'
   const [celebration, setCelebration] = useState(0)
 
   return (
@@ -21,6 +23,12 @@ export function FollowButton({ seller }: { seller: Seller }) {
         const added = toggleFollow(seller.id)
         if (added) setCelebration((count) => count + 1)
         toast(added ? `Following ${seller.shopName}` : `Unfollowed ${seller.shopName}`)
+        if (!signedIn) return
+        saveFollow(seller.id, added).catch((error) => {
+          console.error(error)
+          toggleFollow(seller.id)
+          toast("Couldn't save that. Try again.", 'error')
+        })
       }}
     >
       <span key={String(following)} className="pop flex items-center gap-1.5">

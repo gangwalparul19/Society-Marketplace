@@ -13,6 +13,7 @@ import { ListingFormPage } from './pages/ListingFormPage'
 import { ListingPage } from './pages/ListingPage'
 import { MePage } from './pages/MePage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { NotificationsPage } from './pages/NotificationsPage'
 import { OrdersPage } from './pages/OrdersPage'
 import { PostPage } from './pages/PostPage'
 import { SearchPage } from './pages/SearchPage'
@@ -37,6 +38,7 @@ export const routes: RouteObject[] = [
           { path: 'post/:id', element: <ListingFormPage /> },
           { path: 'dashboard', element: <DashboardPage /> },
           { path: 'orders', element: <OrdersPage /> },
+          { path: 'notifications', element: <NotificationsPage /> },
           { path: 'admin', element: <AdminPage /> },
           { path: 'following', element: <FollowingPage /> },
           { path: 'me', element: <MePage /> },

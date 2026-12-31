@@ -5,11 +5,14 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { soldOutAfterEdit } from '../lib/listings'
+import { listen } from '../lib/stream'
 import { normalizePhone } from '../lib/validate'
 import type { MarketBackend } from './market'
-import type { Listing, ListingImage, Order, Seller, Shop } from './types'
+import type { AppNotification, Listing, ListingImage, Order, Seller, Shop } from './types'
 
 const BUCKET = 'listing-photos'
+/** Follows chosen in the preview point at sample sellers, which the database does not have. */
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 const LISTING =
   'id,seller_id,type,title,description,price_kind,price,unit,diet,handover,condition,closes_at,quantity_left,sold_out,listing_images(position,path)'
 const ORDER =
@@ -228,6 +231,81 @@ export function createSupabaseMarket(client: SupabaseClient): MarketBackend {
 
     async decide(shopId, approve) {
       check(await client.rpc('decide_shop', { p_seller: shopId, p_approve: approve }))
+    },
+
+    async follows() {
+      return (check(await client.from('follows').select('seller_id')) as Row[]).map((row) => row.seller_id)
+    },
+
+    async follow(sellerIds) {
+      const real = sellerIds.filter((id) => UUID.test(id))
+      if (real.length) check(await client.rpc('follow_shops', { p_sellers: real }))
+    },
+
+    async unfollow(sellerId) {
+      if (UUID.test(sellerId)) check(await client.from('follows').delete().eq('seller_id', sellerId))
+    },
+
+    async notifications() {
+      const query = client.from('notifications').select('id,kind,title,body,link,created_at,read_at')
+      return (check(await query.order('id', { ascending: false }).limit(30)) as Row[]).map(
+        (row): AppNotification => ({
+          id: row.id,
+          kind: row.kind,
+          title: row.title,
+          body: row.body,
+          link: row.link,
+          createdAt: row.created_at,
+          read: row.read_at !== null,
+        }),
+      )
+    },
+
+    async markNotificationsRead(upTo) {
+      const read = { read_at: new Date().toISOString() }
+      check(await client.from('notifications').update(read).is('read_at', null).lte('id', upTo))
+    },
+
+    async notificationPreferences() {
+      const query = client.from('notification_preferences').select('new_posts,my_orders,shop_orders')
+      const row: Row = check(await query.maybeSingle())
+      // No row yet means everything is on.
+      return {
+        newPosts: row?.new_posts ?? true,
+        myOrders: row?.my_orders ?? true,
+        shopOrders: row?.shop_orders ?? true,
+      }
+    },
+
+    async saveNotificationPreferences({ newPosts, myOrders, shopOrders }) {
+      check(
+        await client.rpc('set_notification_preferences', {
+          p_new_posts: newPosts,
+          p_my_orders: myOrders,
+          p_shop_orders: shopOrders,
+        }),
+      )
+    },
+
+    async savePushSubscription({ endpoint, keys }) {
+      check(
+        await client.rpc('save_push_subscription', { p_endpoint: endpoint, p_p256dh: keys!.p256dh, p_auth: keys!.auth }),
+      )
+    },
+
+    async removePushSubscription(endpoint) {
+      check(await client.from('push_subscriptions').delete().eq('endpoint', endpoint))
+    },
+
+    watchNotifications(onSignal) {
+      return listen(
+        async (signal) => {
+          const { data, error } = await client.functions.invoke('notifications', { method: 'GET', signal })
+          if (error) throw error
+          return (data as Response).body!
+        },
+        (data) => onSignal(JSON.parse(data)),
+      )
     },
   }
 }

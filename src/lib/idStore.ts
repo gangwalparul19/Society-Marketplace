@@ -40,6 +40,8 @@ export function createIdStore(key: string) {
   }
 
   return {
+    list: () => parse(snapshot()),
+    replace: write,
     add(id: string) {
       const current = parse(snapshot())
       if (!current.includes(id)) write([...current, id])

@@ -11,7 +11,7 @@ import { soldOutAfterEdit } from '../lib/listings'
 import { samplePhotos } from './art'
 import type { Catalogue, MarketBackend } from './market'
 import { sampleListings, sampleSellers } from './sample'
-import type { Listing, Order, Seller, Shop } from './types'
+import type { AppNotification, Listing, NotificationPreferences, Order, Seller, Shop } from './types'
 
 /** Short pause so loading states can be seen. */
 const DELAY_MS = 300
@@ -22,7 +22,12 @@ const KEY = {
   listings: 'preview-listings',
   orders: 'preview-orders',
   enquiries: 'preview-enquiries',
+  follows: 'preview-follows',
+  notifications: 'preview-notifications',
+  preferences: 'preview-notification-preferences',
 }
+
+const everything: NotificationPreferences = { newPosts: true, myOrders: true, shopOrders: true }
 
 /** `mine` marks orders this device's person placed, as opposed to ones their shop received. */
 type StoredOrder = Order & { mine: boolean }
@@ -55,6 +60,14 @@ export function createPreviewMarket(): MarketBackend {
   const shop = () => read<Shop | null>(KEY.shop, null)
   const listings = () => read<Listing[]>(KEY.listings, [])
   const orders = () => read<StoredOrder[]>(KEY.orders, [])
+  const followed = () => read<string[]>(KEY.follows, [])
+  const notifications = () => read<AppNotification[]>(KEY.notifications, [])
+
+  function notify(news: Pick<AppNotification, 'kind' | 'title' | 'body' | 'link'>) {
+    const list = notifications()
+    const added = { ...news, id: (list[0]?.id ?? 0) + 1, createdAt: new Date().toISOString(), read: false }
+    write(KEY.notifications, [added, ...list].slice(0, 30))
+  }
 
   function approvedShop(shopId: string): Shop {
     const mine = shop()
@@ -241,7 +254,53 @@ export function createPreviewMarket(): MarketBackend {
       const mine = shop()
       if (mine?.id !== shopId || mine.status !== 'pending') throw new Error('This application is no longer waiting')
       write(KEY.shop, { ...mine, status: approve ? 'approved' : 'rejected' } satisfies Shop)
+      notify({
+        kind: 'shop_status',
+        title: approve ? 'Your shop is approved' : 'Your shop was not approved',
+        body: approve ? 'You can post your first listing.' : 'Correct the details and apply again.',
+        link: approve ? '/dashboard' : '/post',
+      })
     },
+
+    async follows() {
+      return followed()
+    },
+
+    async follow(sellerIds) {
+      write(KEY.follows, [...new Set([...followed(), ...sellerIds])])
+    },
+
+    async unfollow(sellerId) {
+      write(
+        KEY.follows,
+        followed().filter((id) => id !== sellerId),
+      )
+    },
+
+    async notifications() {
+      return notifications()
+    },
+
+    async markNotificationsRead(upTo) {
+      write(
+        KEY.notifications,
+        notifications().map((item) => (item.id <= upTo ? { ...item, read: true } : item)),
+      )
+    },
+
+    async notificationPreferences() {
+      return read(KEY.preferences, everything)
+    },
+
+    async saveNotificationPreferences(preferences) {
+      write(KEY.preferences, preferences)
+    },
+
+    // Nothing changes here unless this device does it, and those actions already reload.
+    watchNotifications: () => () => {},
+    // There is no server to send from.
+    async savePushSubscription() {},
+    async removePushSubscription() {},
 
     async demo() {
       if (!previewPerson()) throw new Error('Sign up first')

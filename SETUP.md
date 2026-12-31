@@ -52,6 +52,69 @@ Reload the app. **Approve sellers** appears on the Me page. Then try the whole j
 apply to sell with one, approve it, post a dish with photos, order it from the other account, and accept the order
 on the seller's dashboard.
 
+## 5. Notifications
+
+Two kinds, both driven by the same list in the database:
+
+- **In the app:** the bell and pop-up messages update while it is open (Server-Sent Events).
+- **On the phone:** they arrive with the app closed, like any other app's (Web Push).
+
+Do the steps in this order. All of it is free.
+
+### 5.1 Database
+
+In the Supabase **SQL Editor**, run [0003_notifications.sql](supabase/migrations/0003_notifications.sql), then
+[0004_push.sql](supabase/migrations/0004_push.sql), each once.
+
+### 5.2 Keys
+
+In this folder run `npm run vapid`. It writes the secret values to `.env.push.local` and adds
+`VITE_VAPID_PUBLIC_KEY` to `.env.local`. Git ignores both. Run it only once: new keys cut off everyone who has
+already turned notifications on. (If `.env.push.local` is already there, the keys exist.)
+
+In Supabase **Edge Functions → Secrets**, add the four values from `.env.push.local`:
+`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` and `PUSH_SECRET`.
+
+### 5.3 The two functions
+
+In **Edge Functions → Deploy a new function → Via Editor**:
+
+| Name | Files to paste | "Verify JWT" setting |
+| --- | --- | --- |
+| `notifications` | [index.ts](supabase/functions/notifications/index.ts) | leave **on** |
+| `push` | [index.ts](supabase/functions/push/index.ts) and a second file named `handler.ts` with [handler.ts](supabase/functions/push/handler.ts) | turn **off** (it checks `PUSH_SECRET` instead) |
+
+With the Supabase CLI instead:
+`supabase functions deploy notifications` and `supabase functions deploy push --no-verify-jwt`.
+
+### 5.4 The webhook that sends each push
+
+In **Database → Webhooks** (enable webhooks if asked), create one:
+
+- Name `send-push`, table `public.notifications`, event **Insert** only.
+- Type **Supabase Edge Functions**, function `push`, method `POST`, timeout `5000`.
+- Add an HTTP header: name `x-push-secret`, value the `PUSH_SECRET` from `.env.push.local`.
+
+### 5.5 The website
+
+Build and deploy as usual (`npm run build`, then your normal deploy). If Cloudflare does the building, add
+`VITE_VAPID_PUBLIC_KEY` beside the two Supabase values in its build settings.
+
+### Check it on two phones
+
+1. Sign in on both and tap **Turn on** when asked (or bell → **Phone notifications**).
+2. On one, follow your test shop. Close the app completely.
+3. On the other, post a listing from that shop. The first phone should show a notification within seconds.
+4. Order it from the first phone. The seller's phone is told, and accepting tells the buyer.
+
+If nothing arrives: **Edge Functions → push → Logs** shows each send. A `401` there means the webhook header and
+`PUSH_SECRET` differ. No entry at all means the webhook is missing.
+
+- **iPhone:** notifications work only after **Share → Add to Home Screen**, opening the app from that icon and
+  turning them on there (iOS 16.4 or later).
+- **Android:** Chrome and the installed app both work. Some phones delay notifications for apps under battery
+  saving.
+
 ## Good to know
 
 - Google's consent screen shows `<project-ref>.supabase.co` until Supabase has a custom domain (a paid add-on)

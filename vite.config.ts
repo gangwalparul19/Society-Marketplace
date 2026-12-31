@@ -61,6 +61,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Phone notifications.
+        importScripts: ['push-sw.js'],
         // Latin and Latin Extended (for the rupee sign) are the only font subsets the app needs offline.
         globPatterns: ['**/*.{js,css,html,svg}', '**/*-latin-*.woff2'],
         // Pictures are saved as they are viewed, so installing the app stays small.
@@ -79,6 +81,6 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.ts'],
     // Tests never talk to a real server, whatever is in .env.local.
-    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_PUBLISHABLE_KEY: '' },
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_PUBLISHABLE_KEY: '', VITE_VAPID_PUBLIC_KEY: '' },
   },
 })

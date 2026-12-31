@@ -70,7 +70,9 @@ const privacy: Part[] = [
       'When you post: your listings and photos, which anyone can see. Photos are redrawn on your phone first, which removes where they were taken.',
       'When you order: what you ordered, your WhatsApp number, any delivery place and note. Only you and that seller see them, along with your display name.',
       'When you ask for a seller’s number: which shop and on which day, to limit misuse and to tell the seller how many people asked.',
-      'Kept only on your device: the shops you follow, the stories you have seen and your light or dark choice.',
+      'When you follow shops while signed in: which shops, so we can tell you of their new posts. Sellers do not see who follows them.',
+      'Notifications about your orders, your shop and the shops you follow, usually cleared after about 30 days, and which kinds you want.',
+      'Kept only on your device: the stories you have seen, your light or dark choice and, while you are signed out, the shops you follow.',
     ],
   },
   {

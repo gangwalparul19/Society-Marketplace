@@ -7,6 +7,8 @@ import { signInPath } from '../lib/auth/next'
 import { useDesktop } from '../lib/hooks'
 import { applyTheme, getThemeChoice } from '../lib/theme'
 import { useAuth } from './auth-context'
+import { LiveNotifications, NotificationBell } from './Notifications'
+import { PushPrompt } from './PushControls'
 import { SiteFooter } from './SiteFooter'
 
 /** The middle tab is for selling: posting at first, the dashboard once the shop is approved. */
@@ -134,6 +136,7 @@ function DesktopHeader({ selling, returnTo }: { selling: boolean; returnTo: stri
           {selling ? <Store className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
           {selling ? 'My shop' : 'Sell'}
         </Link>
+        <NotificationBell />
         {/* Those two screens have their own sign-in button. */}
         {pathname !== '/sign-in' && pathname !== '/me' && <AccountButton returnTo={returnTo} />}
       </div>
@@ -161,7 +164,10 @@ function MobileHeader({ returnTo }: { returnTo: string }) {
     >
       <div className="flex h-16 items-center justify-between gap-3 px-4">
         <Brand />
-        {pathname !== '/sign-in' && pathname !== '/me' && <AccountButton returnTo={returnTo} />}
+        <div className="flex shrink-0 items-center gap-1">
+          <NotificationBell />
+          {pathname !== '/sign-in' && pathname !== '/me' && <AccountButton returnTo={returnTo} />}
+        </div>
       </div>
     </header>
   )
@@ -246,9 +252,11 @@ export function AppShell() {
   return (
     <div className="flex min-h-dvh flex-col">
       <ScrollRestoration />
+      <LiveNotifications />
       {desktop ? <DesktopHeader selling={selling} returnTo={pathname + search} /> : <MobileHeader returnTo={pathname + search} />}
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] lg:px-8 lg:pb-16">
+        <PushPrompt />
         <Outlet />
       </main>
 

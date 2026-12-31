@@ -1,0 +1,11 @@
+// Tells `wrangler deploy` what to put on the Cloudflare Worker. Run `npm run build` first.
+{
+  "name": "padosi-bazaar",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist",
+    // Every address the app knows is drawn in the browser, so unknown paths get index.html.
+    "not_found_handling": "single-page-application",
+  },
+}

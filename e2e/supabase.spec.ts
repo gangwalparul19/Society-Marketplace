@@ -43,7 +43,21 @@ test('sign in through Supabase, order what a seller posted, and sign out', async
   const sent: { method: string; url: URL; headers: Record<string, string>; body: unknown }[] = []
   const to = (method: string, path: string) => sent.filter((r) => r.method === method && r.url.pathname === path)
   let profile: { display_name: string; role: string } | null = null
-  const orders: object[] = []
+  const orders: Record<string, unknown>[] = []
+  const notifications: (Record<string, unknown> & { id: number; read_at: string | null })[] = []
+  /** The seller accepts, and the database writes the buyer a notification. */
+  const sellerAccepts = () => {
+    orders[0].status = 'accepted'
+    notifications.push({
+      id: 1,
+      kind: 'my_order',
+      title: 'Real Kitchen accepted your order',
+      body: '1 × Paneer paratha',
+      link: '/orders',
+      created_at: new Date().toISOString(),
+      read_at: null,
+    })
+  }
 
   await page.route(`${api}/**`, async (route) => {
     const request = route.request()
@@ -76,6 +90,17 @@ test('sign in through Supabase, order what a seller posted, and sign out', async
     if (url.pathname === '/rest/v1/listings') return json([listing])
     if (url.pathname === '/rest/v1/orders') return json(orders)
     if (url.pathname === '/rest/v1/rpc/my_shop') return json([])
+    if (url.pathname === '/rest/v1/follows') return json([])
+    if (url.pathname === '/rest/v1/notification_preferences') return json([])
+    if (url.pathname === '/rest/v1/notifications') {
+      if (method === 'PATCH') notifications.forEach((item) => (item.read_at = new Date().toISOString()))
+      return json(notifications)
+    }
+    if (url.pathname === '/functions/v1/notifications') {
+      // Says where things stand and closes, as the real one does after a while; the app reconnects.
+      const state = { latest: notifications.at(-1)?.id ?? 0, unread: notifications.filter((item) => !item.read_at).length }
+      return route.fulfill({ headers: cors, contentType: 'text/event-stream', body: `data: ${JSON.stringify(state)}\n\n` })
+    }
     if (url.pathname === '/rest/v1/rpc/place_order') {
       orders.push({
         id: 'order-1',
@@ -123,7 +148,7 @@ test('sign in through Supabase, order what a seller posted, and sign out', async
   expect(to('GET', '/rest/v1/profiles')[0].url.searchParams.get('id')).toBe(`eq.${id}`)
   const [created] = to('POST', '/rest/v1/profiles')
   // Exactly the columns the database allows the app to write.
-  expect(created.body).toEqual({ id, display_name: 'Asha K', adult_confirmed: true, terms_version: 'draft-3' })
+  expect(created.body).toEqual({ id, display_name: 'Asha K', adult_confirmed: true, terms_version: 'draft-4' })
   expect(created.headers.apikey).toBe('sb_publishable_test')
   expect(created.headers.authorization).toBe(`Bearer ${token}`)
 
@@ -142,6 +167,18 @@ test('sign in through Supabase, order what a seller posted, and sign out', async
     p_note: '',
   })
   expect(order.headers.authorization).toBe(`Bearer ${token}`)
+
+  // The seller's answer reaches the open page without a reload.
+  await expect.poll(() => to('GET', '/functions/v1/notifications').length).toBeGreaterThan(0)
+  expect(to('GET', '/functions/v1/notifications')[0].headers.authorization).toBe(`Bearer ${token}`)
+  await expect(page.getByRole('button', { name: 'Cancel order' })).toBeVisible()
+  sellerAccepts()
+  await expect(page.getByText('Real Kitchen accepted your order')).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByRole('button', { name: 'Cancel order' })).toHaveCount(0)
+  await page.getByRole('link', { name: 'Notifications, 1 unread' }).click()
+  await expect(page.getByRole('list', { name: 'Notifications' })).toContainText('1 × Paneer paratha')
+  await expect(page.getByRole('link', { name: 'Notifications', exact: true })).toBeVisible()
+  expect(to('PATCH', '/rest/v1/notifications')[0].url.searchParams.get('id')).toBe('lte.1')
 
   // The session is still there after a reload.
   await page.goto('/me')

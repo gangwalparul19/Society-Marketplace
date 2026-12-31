@@ -1,9 +1,12 @@
 /* What the app needs from the marketplace, whether a server is behind it or not. */
 import type {
+  AppNotification,
   DraftImage,
   Listing,
   ListingDraft,
   NewOrder,
+  NotificationPreferences,
+  NotificationSignal,
   Order,
   OrderAction,
   Seller,
@@ -39,6 +42,21 @@ export interface MarketBackend {
   /** Shops waiting for the admin. */
   applications(): Promise<Shop[]>
   decide(shopId: string, approve: boolean): Promise<void>
+  /** The shops the signed-in person follows. */
+  follows(): Promise<string[]>
+  follow(sellerIds: string[]): Promise<void>
+  unfollow(sellerId: string): Promise<void>
+  /** The newest 30, newest first. */
+  notifications(): Promise<AppNotification[]>
+  /** Marks everything up to this id as read. */
+  markNotificationsRead(upTo: number): Promise<void>
+  notificationPreferences(): Promise<NotificationPreferences>
+  saveNotificationPreferences(preferences: NotificationPreferences): Promise<void>
+  /** Calls back when connected and whenever something changes. Returns a function that stops. */
+  watchNotifications(onSignal: (signal: NotificationSignal) => void): () => void
+  /** Where to reach this browser with the app closed. */
+  savePushSubscription(subscription: PushSubscriptionJSON): Promise<void>
+  removePushSubscription(endpoint: string): Promise<void>
   /** Preview only: an approved shop with listings and orders, to look around in. */
   demo?(): Promise<void>
 }

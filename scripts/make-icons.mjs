@@ -46,5 +46,11 @@ for (const [file, size, radius] of [
   )
   await page.screenshot({ path: `${publicDir}icons/${file}`, omitBackground: true })
 }
+// The mark in Android's status bar beside a notification. Only its shape is used, so it is
+// plain white on nothing, with the door left open.
+const badge = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="96 98 320 320">${awning.replaceAll('#ded5ff', '#ffffff')}<path d="M140 262h232v106a22 22 0 0 1-22 22h-56v-66a32 32 0 0 0-64 0v66h-68a22 22 0 0 1-22-22Z" fill="#fff"/></svg>`
+await page.setViewportSize({ width: 96, height: 96 })
+await page.setContent(`<style>*{margin:0}svg{display:block;width:96px;height:96px}</style>${badge}`)
+await page.screenshot({ path: `${publicDir}icons/badge-96.png`, omitBackground: true })
 await browser.close()
 console.log('Icons written to public/')

@@ -75,8 +75,10 @@ export const shopOrders = resource(async (market) => {
 })
 export const enquiries = resource((market) => market.enquiries(7))
 export const applications = resource((market) => market.applications())
+export const notifications = resource((market) => market.notifications())
+export const notificationPreferences = resource((market) => market.notificationPreferences())
 
-const personal = [myShop, myOrders, shopOrders, enquiries, applications]
+const personal = [myShop, myOrders, shopOrders, enquiries, applications, notifications, notificationPreferences]
 
 /** Forgets one person's things when another signs in. */
 export function setMarketUser(id: string | null) {
