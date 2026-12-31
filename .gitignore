@@ -1,0 +1,22 @@
+.backup/
+node_modules/
+dist/
+dev-dist/
+dist-supabase/
+.wrangler/
+test-results/
+playwright-report/
+screenshots/
+
+# secrets and signing keys
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+
+# local backups
+backups/
+
+*.log
+.DS_Store

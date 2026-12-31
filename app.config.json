@@ -1,0 +1,35 @@
+{
+  "appName": "Padosi Bazaar",
+  "shortName": "Padosi",
+  "tagline": "Everything your neighbours sell, in one place",
+  "domain": "padosibazaar.com",
+  "societyName": "Megapolis Splendour",
+  "societyArea": "Hinjewadi Phase 3, Pune",
+  "developer": {
+    "name": "Weblithic",
+    "url": "https://weblithic.com/"
+  },
+  "android": {
+    "packageId": "com.weblithic.societymarket"
+  },
+  "support": {
+    "email": "support.weblithic@gmail.com",
+    "whatsapp": "+91 93025 90767"
+  },
+  "grievanceOfficer": {
+    "name": "Hemant Gangwal",
+    "role": "Founder",
+    "email": "support.weblithic@gmail.com"
+  },
+  "theme": {
+    "primary": "#ff6a1f",
+    "onPrimary": "#ffffff",
+    "accent": "#e23d12",
+    "backgroundLight": "#f8f6f3",
+    "backgroundDark": "#0f0c0a"
+  },
+  "limits": {
+    "dailyNumberReveals": 30,
+    "alertsPerSellerPerDay": 2
+  }
+}

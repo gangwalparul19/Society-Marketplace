@@ -1,0 +1,89 @@
+// The real sign-in code, in the app built with a Supabase address. The test plays the server,
+// so it checks what the app sends. The database rules are tested in tests/db.
+import { expect, test } from '@playwright/test'
+
+test.use({ baseURL: 'http://localhost:4175', serviceWorkers: 'block' })
+
+const api = 'https://project.test'
+const id = '00000000-0000-4000-8000-00000000000a'
+const user = {
+  id,
+  aud: 'authenticated',
+  role: 'authenticated',
+  email: 'asha@example.com',
+  app_metadata: { provider: 'google' },
+  user_metadata: { full_name: 'Asha K' },
+  created_at: '2026-01-01T00:00:00Z',
+}
+const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url')
+const expiresAt = Math.floor(Date.now() / 1000) + 3600
+const token = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ sub: id, exp: expiresAt })}.signature`
+
+test('Google sign-in through Supabase creates a profile, returns to the listing and signs out', async ({ page }) => {
+  const sent: { method: string; url: URL; headers: Record<string, string>; body: unknown }[] = []
+  const to = (method: string, path: string) => sent.filter((r) => r.method === method && r.url.pathname === path)
+  let profile: { display_name: string } | null = null
+
+  await page.route(`${api}/**`, async (route) => {
+    const request = route.request()
+    const url = new URL(request.url())
+    const method = request.method()
+    const headers = request.headers()
+    const body = request.postData() ? request.postDataJSON() : null
+    sent.push({ method, url, headers, body })
+    const cors = { 'access-control-allow-origin': '*' }
+    const json = (value: unknown, status = 200) =>
+      route.fulfill({ status, headers: cors, contentType: 'application/json', body: JSON.stringify(value) })
+
+    if (url.pathname === '/auth/v1/authorize') {
+      // Where Google and Supabase would send the person back to.
+      const back = new URL(url.searchParams.get('redirect_to')!)
+      back.searchParams.set('code', 'one-time-code')
+      return route.fulfill({ contentType: 'text/html', body: `<script>location.replace(${JSON.stringify(back.href)})</script>` })
+    }
+    if (url.pathname === '/auth/v1/token') {
+      return json({ access_token: token, token_type: 'bearer', expires_in: 3600, expires_at: expiresAt, refresh_token: 'r', user })
+    }
+    if (url.pathname === '/auth/v1/logout') return route.fulfill({ status: 204, headers: cors })
+    if (url.pathname === '/rest/v1/profiles') {
+      if (method !== 'GET') profile = { display_name: (body as { display_name: string }).display_name }
+      const single = headers.accept?.includes('vnd.pgrst.object')
+      if (single && !profile) return json({ code: 'PGRST116', details: 'The result contains 0 rows' }, 406)
+      return json(single ? profile : profile ? [profile] : [], method === 'POST' ? 201 : 200)
+    }
+    return json({ message: `unexpected ${url.pathname}` }, 404)
+  })
+
+  await page.goto('/listing/veg-thali')
+  await page.getByRole('button', { name: 'Order on WhatsApp' }).click()
+  await page.getByRole('dialog').getByRole('link', { name: 'Sign in' }).click()
+  await expect(page.getByText('Preview mode')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Continue with Google' }).click()
+
+  await expect(page.getByText('Signed in as asha@example.com')).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Your name' })).toHaveValue('Asha K')
+  await page.getByRole('checkbox', { name: 'I am 18 or older' }).check()
+  await page.getByRole('checkbox', { name: /I accept the/ }).check()
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await expect(page).toHaveURL(/\/listing\/veg-thali$/)
+
+  const [authorize] = to('GET', '/auth/v1/authorize')
+  expect(authorize.url.searchParams.get('provider')).toBe('google')
+  expect(authorize.url.searchParams.get('code_challenge_method')).toBe('s256')
+  expect(authorize.url.searchParams.get('redirect_to')).toBe('http://localhost:4175/sign-in?next=%2Flisting%2Fveg-thali')
+  expect(to('POST', '/auth/v1/token')[0].body).toMatchObject({ auth_code: 'one-time-code' })
+  expect(to('GET', '/rest/v1/profiles')[0].url.searchParams.get('id')).toBe(`eq.${id}`)
+  const [created] = to('POST', '/rest/v1/profiles')
+  // Exactly the columns the database allows the app to write.
+  expect(created.body).toEqual({ id, display_name: 'Asha K', adult_confirmed: true, terms_version: 'draft-2' })
+  expect(created.headers.apikey).toBe('sb_publishable_test')
+  expect(created.headers.authorization).toBe(`Bearer ${token}`)
+
+  // The session is still there after a reload.
+  await page.goto('/me')
+  await expect(page.getByText('asha@example.com')).toBeVisible()
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await page.getByRole('button', { name: 'Yes, sign out' }).click()
+  await expect(page.getByText("You're browsing as a guest")).toBeVisible()
+  expect(to('POST', '/auth/v1/logout')[0].url.searchParams.get('scope')).toBe('local')
+})

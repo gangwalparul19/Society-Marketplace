@@ -1,0 +1,123 @@
+/*
+ * Draft terms and privacy policy, written for this app. They describe what the app does
+ * today and need a review (ideally by a lawyer) before public launch. Change TERMS_VERSION
+ * in data/legal.ts whenever the wording changes.
+ */
+import { Link } from 'react-router'
+import { appConfig } from '../config'
+import { useDocumentTitle } from '../lib/hooks'
+
+interface Part {
+  heading: string
+  points: string[]
+}
+
+const { appName, societyName, societyArea, developer, support, grievanceOfficer: officer } = appConfig
+const officerLine = `${officer.name}, ${officer.role.toLowerCase()} of ${developer.name}`
+
+const terms: Part[] = [
+  {
+    heading: 'What this is',
+    points: [
+      `${appName} is a noticeboard where residents of ${societyName}, ${societyArea}, offer food, products, services and second-hand items to their neighbours.`,
+      `It is run by ${developer.name}. It is not run by the builder or the society association.`,
+    ],
+  },
+  {
+    heading: 'Who can use it',
+    points: [
+      'Anyone can browse. You must be 18 or older to create an account.',
+      'Only residents approved by an admin can sell.',
+    ],
+  },
+  {
+    heading: 'Orders and payment',
+    points: [
+      'Buyers and sellers deal with each other directly. The app takes no payment and is not a party to the sale.',
+      'The seller is responsible for what they offer: its quality, safety, price and delivery.',
+      'Food sellers must hold any FSSAI registration or licence the law requires, and every seller must follow the laws that apply to their goods or service.',
+    ],
+  },
+  {
+    heading: 'Not allowed',
+    points: [
+      'Illegal, stolen or counterfeit goods, weapons, drugs, alcohol, tobacco, medicines, live animals and adult content.',
+      'Misleading listings, abuse, harassment, spam, or using anyone’s phone number for anything other than their listing.',
+    ],
+  },
+  {
+    heading: 'Moderation',
+    points: ['Listings or accounts that break these terms can be removed or suspended.'],
+  },
+  {
+    heading: 'Complaints and grievance officer',
+    points: [
+      `Our grievance officer is ${officerLine}. Email ${officer.email}.`,
+      'To report a listing or a person, email the grievance officer with the link to the page and what is wrong.',
+      'We acknowledge a complaint within 24 hours and resolve it within 7 days, or sooner where the law requires it.',
+    ],
+  },
+]
+
+const privacy: Part[] = [
+  {
+    heading: 'What we collect',
+    points: [
+      'When you sign in with Google: your email address and name, and the picture link Google shares.',
+      'When you create your account: the display name you choose, that you confirmed you are 18 or older, and which version of the terms you accepted and when.',
+      'Kept only on your device: the shops you follow, the stories you have seen and your light or dark choice.',
+    ],
+  },
+  {
+    heading: 'What we do with it',
+    points: [
+      'We use it to run your account and keep the marketplace safe. We do not sell it, show ads or use third-party tracking.',
+      'Google provides sign-in, Supabase stores account data and Cloudflare serves the app. They process data to provide those services.',
+      'We keep your account data until you ask us to delete it.',
+    ],
+  },
+  {
+    heading: 'Your choices',
+    points: [
+      'You can change your display name at any time and sign out on any device.',
+      `To get a copy of your data, correct it, or withdraw your consent and have your account and data deleted, email ${support.email}.`,
+      `Take complaints about your data to our grievance officer, ${officerLine}, at ${officer.email}.`,
+      'From 13 May 2027 you can also take a complaint we have not settled to the Data Protection Board of India.',
+    ],
+  },
+]
+
+function LegalPage({ title, parts }: { title: string; parts: Part[] }) {
+  useDocumentTitle(title)
+
+  return (
+    <article className="mx-auto max-w-2xl space-y-4 pt-2 md:pt-6">
+      <header className="enter">
+        <h1 className="display text-[1.9rem] sm:text-4xl">{title}</h1>
+        <p className="text-muted mt-1 text-sm">Draft, to be reviewed before public launch. Operator: {developer.name}.</p>
+      </header>
+      {parts.map(({ heading, points }) => (
+        <section key={heading} className="card p-4">
+          <h2 className="mb-2 text-base font-extrabold">{heading}</h2>
+          <ul className="text-muted list-disc space-y-1.5 pl-5 text-sm leading-relaxed">
+            {points.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <p className="text-muted text-sm">
+        Questions:{' '}
+        <a href={`mailto:${support.email}`} className="text-brand-ink font-bold break-all underline underline-offset-2">
+          {support.email}
+        </a>
+      </p>
+      <Link to="/" viewTransition className="btn btn-outline w-full">
+        Back to listings
+      </Link>
+    </article>
+  )
+}
+
+export const TermsPage = () => <LegalPage title="Terms of use" parts={terms} />
+export const PrivacyPage = () => <LegalPage title="Privacy policy" parts={privacy} />

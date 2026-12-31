@@ -1,0 +1,9 @@
+# Cloudflare Pages sends these with the app's files.
+# Inline styles are allowed for the theme colours and animation delays; inline scripts are not.
+# Widen img-src when sellers upload photos (Task 4), and connect-src if Supabase gets its own domain.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
